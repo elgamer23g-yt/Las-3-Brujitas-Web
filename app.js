@@ -10,25 +10,33 @@ const CATS={"Papelería":"#8B6BC7","Bazar y feria":"#F59A23","Estampados":"#3E9B
 const tieneStock=p=>p.stock!==null&&p.stock!==undefined&&p.stock!=="";
 const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
 
-// ---------- almacenamiento: Firebase o local ----------
-let store,auth=null,AU=null;
-if(FIREBASE.apiKey){
-  const A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-  const F=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-  AU=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-  const app=A.initializeApp(FIREBASE),db=F.getFirestore(app);auth=AU.getAuth(app);
-  store={nombre:"En la nube",
-    listen:(c,cb)=>F.onSnapshot(F.collection(db,c),s=>cb(s.docs.map(d=>({...d.data(),id:d.id}))),e=>toast("Sin permiso o sin conexión ("+c+")",true)),
-    save:(c,o)=>F.setDoc(F.doc(db,c,o.id),o),del:(c,id)=>F.deleteDoc(F.doc(db,c,id))};
-}else{
-  const subs={},rd=c=>{try{return JSON.parse(localStorage.getItem("b_"+c))||[]}catch(e){return[]}};
-  const emit=c=>(subs[c]||[]).forEach(f=>f(rd(c)));
-  store={nombre:"Solo este teléfono",
-    listen:(c,cb)=>{(subs[c]=subs[c]||[]).push(cb);cb(rd(c))},
-    save:async(c,o)=>{const a=rd(c).filter(x=>x.id!==o.id);a.push(o);localStorage.setItem("b_"+c,JSON.stringify(a));emit(c)},
-    del:async(c,id)=>{localStorage.setItem("b_"+c,JSON.stringify(rd(c).filter(x=>x.id!==id)));emit(c)}};
+// // ---------- almacenamiento: Firebase o local ----------
+let store, auth = null, AU = null;
+if (FIREBASE.apiKey) {
+  const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+  const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+  AU = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+  const app = A.initializeApp(FIREBASE), db = F.getFirestore(app);
+  auth = AU.getAuth(app);
+  await AU.setPersistence(auth, AU.browserLocalPersistence).catch(() => {});
+
+  store = {
+    nombre: "En la nube",
+    listen: (c, cb) => F.onSnapshot(
+      F.collection(db, c),
+      s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))),
+      e => { console.error("Firestore listen error:", c, e); toast("Error leyendo " + c + ": " + e.code, true); }
+    ),
+    save: async (c, o) => {
+      try { await F.setDoc(F.doc(db, c, o.id), o, { merge: true }); }
+      catch (e) { console.error("Firestore save error:", c, e); toast("No se guardó en nube (" + e.code + ")", true); throw e; }
+    },
+    del: async (c, id) => {
+      try { await F.deleteDoc(F.doc(db, c, id)); }
+      catch (e) { console.error("Firestore del error:", c, e); toast("No se borró en nube (" + e.code + ")", true); throw e; }
+    }
+  };
 }
-$("#estado").textContent=store.nombre;
 
 // ---------- estado ----------
 let prods=[],ventas=[],gastos=[],pedidos=[],cart={},rango=7,cat="Todas",editId=null;
