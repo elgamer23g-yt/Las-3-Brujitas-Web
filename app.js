@@ -8,7 +8,9 @@ const dia=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CATS={"Papelería":"#8B6BC7","Bazar y feria":"#F59A23","Estampados":"#3E9B6E","Chapitas":"#E8588F","Otros":"#B9AEC9"};
 const tieneStock=p=>p.stock!==null&&p.stock!==undefined&&p.stock!=="";
-const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+let toastT;
+const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),mal?7000:1800)};
+const explica=e=>({"permission-denied":"Firebase no deja guardar: revisa las reglas de Firestore (permission-denied)","unavailable":"Sin conexión con Firebase (unavailable)","unauthenticated":"La sesión se cerró, vuelve a entrar","failed-precondition":"Falta crear la base de datos Firestore"}[e.code]||("Error de Firebase: "+(e.code||e.message)));
 
 // // ---------- almacenamiento: Firebase o local ----------
 let store, auth = null, AU = null;
@@ -20,35 +22,52 @@ if (FIREBASE.apiKey) {
   auth = AU.getAuth(app);
   await AU.setPersistence(auth, AU.browserLocalPersistence).catch(() => {});
 
+  const pend={};
+  const estadoNube=()=>{$("#estado").textContent=Object.values(pend).some(Boolean)?"☁️ Guardando…":"☁️ En la nube ✓"};
   store = {
-    nombre: "En la nube",
+    nombre: "☁️ En la nube",
     listen: (c, cb) => F.onSnapshot(
-      F.collection(db, c),
-      s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))),
-      e => { console.error("Firestore listen error:", c, e); toast("Error leyendo " + c + ": " + e.code, true); }
+      F.collection(db, c), { includeMetadataChanges: true },
+      s => { pend[c]=s.metadata.hasPendingWrites; estadoNube(); cb(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
+      e => { console.error("Firestore listen error:", c, e); toast("No se puede leer «"+c+"»: "+explica(e), true); }
     ),
-    save: async (c, o) => {
-      try { await F.setDoc(F.doc(db, c, o.id), o, { merge: true }); }
-      catch (e) { console.error("Firestore save error:", c, e); toast("No se guardó en nube (" + e.code + ")", true); throw e; }
-    },
-    del: async (c, id) => {
-      try { await F.deleteDoc(F.doc(db, c, id)); }
-      catch (e) { console.error("Firestore del error:", c, e); toast("No se borró en nube (" + e.code + ")", true); throw e; }
+    // No esperan al servidor: la pantalla responde al tiro y, si Firebase rechaza, se avisa.
+    save: (c, o) => { F.setDoc(F.doc(db, c, o.id), o, { merge: true }).catch(e => { console.error("save", c, e); toast(explica(e), true); }); return Promise.resolve(); },
+    del: (c, id) => { F.deleteDoc(F.doc(db, c, id)).catch(e => { console.error("del", c, e); toast(explica(e), true); }); return Promise.resolve(); },
+    prueba: async () => {
+      const t0=Date.now();
+      try{await Promise.race([F.setDoc(F.doc(db,"diagnostico","ping"),{t:t0,quien:auth.currentUser?.email||""}),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),8000))]);
+        toast("✅ Conexión y permisos OK ("+(Date.now()-t0)+" ms)")}
+      catch(e){toast(e.code==="timeout"?"No hay respuesta de Firebase en 8 s: revisa internet":explica(e),true)}
     }
   };
+} else {
+  const subs = {}, rd = c => { try { return JSON.parse(localStorage.getItem("b_"+c)) || [] } catch (e) { return [] } };
+  const emit = c => (subs[c] || []).forEach(f => f(rd(c)));
+  store = { nombre: "Solo este teléfono",
+    listen: (c, cb) => { (subs[c] = subs[c] || []).push(cb); cb(rd(c)) },
+    save: async (c, o) => { const a = rd(c).filter(x => x.id !== o.id); a.push(o); localStorage.setItem("b_"+c, JSON.stringify(a)); emit(c) },
+    del: async (c, id) => { localStorage.setItem("b_"+c, JSON.stringify(rd(c).filter(x => x.id !== id))); emit(c) },
+    prueba: async () => toast("Modo local: no hay nube conectada", true) };
 }
+$("#estado").textContent = store.nombre;
 
 // ---------- estado ----------
 let prods=[],ventas=[],gastos=[],pedidos=[],cart={},rango=7,cat="Todas",editId=null;
 const metaGet=()=>+localStorage.getItem("meta")||0;
 
 // ---------- navegación ----------
+const abreMenu=()=>{$("#nav").classList.add("on");$("#scrim").classList.add("on")};
+const cierraMenu=()=>{$("#nav").classList.remove("on");$("#scrim").classList.remove("on")};
+$("#menuBtn").onclick=abreMenu;$("#scrim").onclick=cierraMenu;
+$("#probar").onclick=()=>{cierraMenu();store.prueba()};
 function ir(t){
-  $$("#nav button").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
+  cierraMenu();
+  $$("#nav button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
   $$("section").forEach(s=>s.classList.toggle("on",s.id===t));
   barra();
 }
-$$("#nav button").forEach(b=>b.onclick=()=>ir(b.dataset.t));
+$$("#nav button[data-t]").forEach(b=>b.onclick=()=>ir(b.dataset.t));
 $("#fecha").textContent=new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});
 
 // ---------- vender ----------
@@ -126,7 +145,7 @@ $("#metaOk").onclick=()=>{localStorage.setItem("meta",+$("#metaIn").value||0);$(
 // ---------- pedidos personalizados ----------
 function pintaPedidos(){
   const pend=pedidos.filter(p=>p.estado!=="Entregado").length;
-  $("#bPed").textContent=pend;$("#bPed").hidden=!pend;
+  $("#bPed").textContent=pend;$("#bPed").hidden=!pend;$("#bMenu").textContent=pend;$("#bMenu").hidden=!pend;
   const orden=[...pedidos].sort((a,b)=>(a.estado==="Entregado")-(b.estado==="Entregado")||(a.entrega||"9").localeCompare(b.entrega||"9"));
   $("#qLista").innerHTML=orden.map(p=>{
     const tarde=p.estado!=="Entregado"&&p.entrega&&p.entrega<dia(Date.now());

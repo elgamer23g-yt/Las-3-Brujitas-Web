@@ -21,21 +21,24 @@
 </div>
 
 <header>
+  <button id="menuBtn" aria-label="Abrir menú">☰<i id="bMenu" hidden></i></button>
   <img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas">
-  <div class="hright"><span id="estado">…</span><button id="salir" class="btn s mini" hidden>Salir</button></div>
 </header>
-<nav id="nav">
-  <button data-t="vender" class="on">🛍️ Vender</button>
-  <button data-t="hoy">☀️ Hoy</button>
-  <button data-t="pedidos">🎨 Pedidos <i id="bPed" hidden></i></button>
-  <button data-t="gastos">🧾 Gastos</button>
-  <button data-t="resumen">📊 Resumen</button>
-  <button data-t="productos">📦 Productos</button>
+<div id="scrim"></div>
+<nav id="nav" aria-label="Menú">
+  <div class="dhead"><img src="assets/sello-color-claro.svg" alt="Las Tres Brujitas"></div>
+  <button data-t="vender" class="on"><span>🛍️</span>Vender</button>
+  <button data-t="hoy"><span>☀️</span>Hoy</button>
+  <button data-t="pedidos"><span>🎨</span>Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="gastos"><span>🧾</span>Gastos</button>
+  <button data-t="resumen"><span>📊</span>Resumen</button>
+  <button data-t="productos"><span>📦</span>Productos</button>
+  <div class="dfoot"><span id="estado">…</span><button id="probar" class="btn s mini">Probar conexión</button><button id="salir" class="btn s mini" hidden>Cerrar sesión</button></div>
 </nav>
 
 <main>
 <section id="vender" class="on">
-  <div class="hola"><img src="assets/isotipo-color-claro.svg" alt=""><div><h2>¡Hola, brujitas!</h2><p id="fecha"></p></div></div>
+  <div class="hola"><h2>¡Hola, brujitas!</h2><p id="fecha"></p></div>
   <input id="busca" type="search" placeholder="Buscar producto…" class="full">
   <div class="chips row" id="cats"></div>
   <div class="grid" id="botones"></div>

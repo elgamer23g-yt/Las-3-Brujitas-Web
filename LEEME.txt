@@ -24,3 +24,8 @@ ACTIVAR EL INICIO DE SESIÓN (obligatorio antes de usar con ventas reales)
    rules_version = '2';
    service cloud.firestore { match /databases/{d}/documents { match /{document=**} { allow read, write: if request.auth != null; } } }
 5. Authentication > Configuración > Dominios autorizados: debe estar elgamer23g-yt.github.io
+
+SI NO SE GUARDA
+Menú (☰) > "Probar conexión". Dice si Firebase acepta escribir.
+Si dice permission-denied, las reglas de Firestore no están publicadas:
+Firebase > Firestore Database > Reglas > pegar las de arriba > Publicar.
