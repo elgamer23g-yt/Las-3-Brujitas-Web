@@ -1,0 +1,26 @@
+VENTAS LAS TRES BRUJITAS
+========================
+Es un solo archivo: index.html. Funciona de inmediato (guarda en ese teléfono).
+
+SUBIR A GITHUB (gratis)
+1. Crear un repositorio nuevo en github.com (ej: ventas-brujitas).
+2. Subir index.html (Add file > Upload files).
+3. Settings > Pages > Branch: main / root > Save.
+4. En 1-2 minutos queda en https://TU-USUARIO.github.io/ventas-brujitas/
+   Abrirlo en el celular > menú del navegador > "Agregar a pantalla de inicio".
+
+CONECTAR FIREBASE (para que todos vean las mismas ventas)
+1. console.firebase.google.com > Agregar proyecto.
+2. Crear > Firestore Database > modo producción > región southamerica-east1.
+3. Configuración del proyecto > Tus apps > Web (</>) > copiar firebaseConfig.
+4. Pegar apiKey, authDomain, projectId y appId en la parte "CONFIGURACIÓN FIREBASE" de index.html.
+5. Firestore > Reglas. Para partir (sin contraseña) usar:
+   rules_version='2'; service cloud.firestore { match /databases/{d}/documents { match /{document=**} { allow read, write: if true; } } }
+   OJO: cualquiera con el link podría leer/escribir. Mantengan el link privado
+   o pidan que les agregue inicio de sesión.
+6. Volver a subir index.html a GitHub.
+
+USO
+- Vender: tocar el producto (una vez por unidad), elegir pago, "Registrar venta".
+- Mantener presionado un producto resta una unidad.
+- Hoy / Resumen: totales, ganancia, por producto, por día. Botón para bajar CSV (abre en Excel).
