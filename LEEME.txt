@@ -13,14 +13,20 @@ CONECTAR FIREBASE (para que todos vean las mismas ventas)
 1. console.firebase.google.com > Agregar proyecto.
 2. Crear > Firestore Database > modo producción > región southamerica-east1.
 3. Configuración del proyecto > Tus apps > Web (</>) > copiar firebaseConfig.
-4. Pegar apiKey, authDomain, projectId y appId en la parte "CONFIGURACIÓN FIREBASE" de index.html.
+4. Pegar apiKey, authDomain, projectId y appId en el archivo config.js.
 5. Firestore > Reglas. Para partir (sin contraseña) usar:
    rules_version='2'; service cloud.firestore { match /databases/{d}/documents { match /{document=**} { allow read, write: if true; } } }
    OJO: cualquiera con el link podría leer/escribir. Mantengan el link privado
    o pidan que les agregue inicio de sesión.
-6. Volver a subir index.html a GitHub.
+6. Subir los archivos a GitHub (index.html, estilos.css, app.js, config.js).
 
 USO
 - Vender: tocar el producto (una vez por unidad), elegir pago, "Registrar venta".
 - Mantener presionado un producto resta una unidad.
 - Hoy / Resumen: totales, ganancia, por producto, por día. Botón para bajar CSV (abre en Excel).
+
+ARCHIVOS
+- index.html : estructura de la página (textos y secciones)
+- estilos.css: ESTÉTICA (colores, tipografías, tamaños)
+- app.js     : FUNCIONALIDAD (ventas, productos, resumen)
+- config.js  : datos de Firebase (único archivo que hay que editar para conectar)
