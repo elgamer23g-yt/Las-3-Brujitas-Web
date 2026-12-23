@@ -1,32 +1,26 @@
 VENTAS LAS TRES BRUJITAS
 ========================
-Es un solo archivo: index.html. Funciona de inmediato (guarda en ese teléfono).
-
-SUBIR A GITHUB (gratis)
-1. Crear un repositorio nuevo en github.com (ej: ventas-brujitas).
-2. Subir index.html (Add file > Upload files).
-3. Settings > Pages > Branch: main / root > Save.
-4. En 1-2 minutos queda en https://TU-USUARIO.github.io/ventas-brujitas/
-   Abrirlo en el celular > menú del navegador > "Agregar a pantalla de inicio".
-
-CONECTAR FIREBASE (para que todos vean las mismas ventas)
-1. console.firebase.google.com > Agregar proyecto.
-2. Crear > Firestore Database > modo producción > región southamerica-east1.
-3. Configuración del proyecto > Tus apps > Web (</>) > copiar firebaseConfig.
-4. Pegar apiKey, authDomain, projectId y appId en el archivo config.js.
-5. Firestore > Reglas. Para partir (sin contraseña) usar:
-   rules_version='2'; service cloud.firestore { match /databases/{d}/documents { match /{document=**} { allow read, write: if true; } } }
-   OJO: cualquiera con el link podría leer/escribir. Mantengan el link privado
-   o pidan que les agregue inicio de sesión.
-6. Subir los archivos a GitHub (index.html, estilos.css, app.js, config.js).
-
-USO
-- Vender: tocar el producto (una vez por unidad), elegir pago, "Registrar venta".
-- Mantener presionado un producto resta una unidad.
-- Hoy / Resumen: totales, ganancia, por producto, por día. Botón para bajar CSV (abre en Excel).
-
 ARCHIVOS
 - index.html : estructura de la página (textos y secciones)
 - estilos.css: ESTÉTICA (colores, tipografías, tamaños)
-- app.js     : FUNCIONALIDAD (ventas, productos, resumen)
-- config.js  : datos de Firebase (único archivo que hay que editar para conectar)
+- app.js     : FUNCIONALIDAD (no tocar)
+- config.js  : datos de Firebase (ya conectado)
+- assets/    : logos (isotipo, logo horizontal, vertical, sello)
+
+QUÉ HACE
+- Vender: botones por producto con categorías y buscador; cobrar con descuento y vuelto; descuenta stock.
+- Hoy: vendido, ganancia, meta del día con barra, aviso de poco stock, ventas del día.
+- Pedidos: pedidos personalizados (cliente, detalle, total, abono, fecha de entrega, estado).
+- Gastos: pasajes, insumos, etc. Se restan de la ganancia neta.
+- Resumen: ganancia bruta y neta, gráfico por día, por producto, categoría y forma de pago, CSV para Excel.
+- Productos: precio, costo, categoría y stock opcional.
+Mantener presionado (o clic derecho) un producto resta una unidad del carrito.
+
+ACTIVAR EL INICIO DE SESIÓN (obligatorio antes de usar con ventas reales)
+1. Firebase > Compilación > Authentication > Comenzar.
+2. Método de acceso > Correo electrónico/contraseña > Habilitar > Guardar.
+3. Pestaña Usuarios > Agregar usuario: crear un correo y contraseña para cada persona.
+4. Firestore Database > Reglas > pegar y Publicar:
+   rules_version = '2';
+   service cloud.firestore { match /databases/{d}/documents { match /{document=**} { allow read, write: if request.auth != null; } } }
+5. Authentication > Configuración > Dominios autorizados: debe estar elgamer23g-yt.github.io

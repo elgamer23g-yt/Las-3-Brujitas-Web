@@ -1,25 +1,96 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4A2C7A">
 <title>Ventas · Las Tres Brujitas</title>
+<link rel="icon" href="assets/isotipo-color-claro.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@800;900&family=Nunito:wght@600;800&display=swap">
-<link rel="stylesheet" href="estilos.css"></head><body>
-<header><h1>Las Tres Brujitas · Ventas</h1><span id="estado">…</span></header>
-<nav><button data-t="vender" class="on">Vender</button><button data-t="hoy">Hoy</button><button data-t="resumen">Resumen</button><button data-t="productos">Productos</button></nav>
-<main>
-<section id="vender" class="on"><div class="grid" id="botones"></div><p id="vacio" style="text-align:center;color:#777">Aún no hay productos. Agrégalos en la pestaña «Productos».</p></section>
-<section id="hoy"><div class="kpis"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div><div><span id="hGan">$0</span><small>Ganancia</small></div></div><div id="hLista"></div></section>
-<section id="resumen"><div class="chips row" id="rango"><button data-r="7" class="on">7 días</button><button data-r="30">30 días</button><button data-r="0">Todo</button></div>
-<div class="kpis"><div><span id="rTot">$0</span><small>Vendido</small></div><div><span id="rN">0</span><small>Ventas</small></div><div><span id="rGan">$0</span><small>Ganancia</small></div></div>
-<div class="card"><h2 style="font-size:19px">Por producto</h2><table id="rProd"></table></div>
-<div class="card"><h2 style="font-size:19px">Por día</h2><table id="rDia"></table></div>
-<div class="card"><h2 style="font-size:19px">Por forma de pago</h2><table id="rPago"></table></div>
-<button class="btn s" id="csv">Descargar Excel (CSV)</button></section>
-<section id="productos"><div class="card"><h2 style="font-size:19px">Nuevo producto</h2><div class="row" style="margin-top:10px"><input id="pn" placeholder="Nombre"><input id="pp" type="number" inputmode="numeric" placeholder="Precio"><input id="pc" type="number" inputmode="numeric" placeholder="Costo"><button class="btn g" id="pa">Agregar</button></div></div><div id="pLista"></div></section>
-</main>
-<div class="bar" id="bar" style="display:none"><div class="tot" id="tot">$0</div>
-<select id="pago"><option>Efectivo</option><option>Débito</option><option>Transferencia</option></select>
-<button class="btn s" style="color:#fff;border-color:#fff" id="limpiar">Borrar</button><button class="btn" id="cobrar">Registrar venta</button></div>
-<div id="toast"></div>
+<link rel="stylesheet" href="estilos.css">
+</head><body>
 
-<script type="module" src="app.js"></script></body></html>
+<!-- Pantalla de acceso (solo aparece cuando Firebase está conectado) -->
+<div id="login" hidden>
+  <form class="login-box" id="loginForm">
+    <img src="assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas" class="login-logo">
+    <p>Ingresa para ver las ventas</p>
+    <input id="lEmail" type="email" placeholder="Correo" autocomplete="username" required>
+    <input id="lPass" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <button class="btn g" type="submit">Entrar</button>
+    <p id="lError" class="error"></p>
+  </form>
+</div>
+
+<header>
+  <img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas">
+  <div class="hright"><span id="estado">…</span><button id="salir" class="btn s mini" hidden>Salir</button></div>
+</header>
+<nav id="nav">
+  <button data-t="vender" class="on">🛍️ Vender</button>
+  <button data-t="hoy">☀️ Hoy</button>
+  <button data-t="pedidos">🎨 Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="gastos">🧾 Gastos</button>
+  <button data-t="resumen">📊 Resumen</button>
+  <button data-t="productos">📦 Productos</button>
+</nav>
+
+<main>
+<section id="vender" class="on">
+  <div class="hola"><img src="assets/isotipo-color-claro.svg" alt=""><div><h2>¡Hola, brujitas!</h2><p id="fecha"></p></div></div>
+  <input id="busca" type="search" placeholder="Buscar producto…" class="full">
+  <div class="chips row" id="cats"></div>
+  <div class="grid" id="botones"></div>
+  <div id="vacio" class="vacio"><img src="assets/isotipo-color-claro.svg" alt=""><p>Aún no hay productos.<br>Agrégalos en la pestaña «Productos».</p></div>
+</section>
+
+<section id="hoy">
+  <div class="kpis"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div><div><span id="hGan">$0</span><small>Ganancia</small></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b>Meta del día</b><span id="metaTxt"></span></div>
+    <div class="prog"><div id="progBar"></div></div>
+    <div class="row" style="margin-top:10px"><input id="metaIn" type="number" inputmode="numeric" placeholder="Meta en $"><button class="btn s" id="metaOk">Guardar meta</button></div></div>
+  <div id="alertas"></div>
+  <h2 class="tit">Ventas de hoy</h2>
+  <div id="hLista"></div>
+</section>
+
+<section id="pedidos">
+  <div class="card"><h2 class="tit" style="margin-top:0">Nuevo pedido personalizado</h2>
+    <div class="row"><input id="qCli" placeholder="Cliente"><input id="qDet" placeholder="Qué pidió (ej: 10 chapitas)"></div>
+    <div class="row" style="margin-top:8px"><input id="qTot" type="number" inputmode="numeric" placeholder="Total $"><input id="qAbo" type="number" inputmode="numeric" placeholder="Abono $"><input id="qFec" type="date" title="Fecha de entrega"></div>
+    <button class="btn g full" style="margin-top:10px" id="qAdd">Guardar pedido</button></div>
+  <div id="qLista"></div>
+</section>
+
+<section id="gastos">
+  <div class="card"><h2 class="tit" style="margin-top:0">Nuevo gasto</h2>
+    <div class="row"><input id="gCon" placeholder="Concepto (ej: pasaje, insumos)"><input id="gMon" type="number" inputmode="numeric" placeholder="Monto $"><button class="btn g" id="gAdd">Agregar</button></div></div>
+  <div class="kpis" style="grid-template-columns:1fr 1fr"><div><span id="gMes">$0</span><small>Gastos este mes</small></div><div><span id="gHoy">$0</span><small>Gastos hoy</small></div></div>
+  <div id="gLista"></div>
+</section>
+
+<section id="resumen">
+  <div class="chips row" id="rango"><button data-r="7" class="on">7 días</button><button data-r="30">30 días</button><button data-r="0">Todo</button></div>
+  <div class="kpis"><div><span id="rTot">$0</span><small>Vendido</small></div><div><span id="rN">0</span><small>Ventas</small></div><div><span id="rGan">$0</span><small>Ganancia bruta</small></div></div>
+  <div class="kpis"><div class="alt"><span id="rGas">$0</span><small>Gastos</small></div><div class="alt"><span id="rNeta">$0</span><small>Ganancia neta</small></div><div class="alt"><span id="rTick">$0</span><small>Ticket promedio</small></div></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Ventas por día</h2><div id="grafico" class="grafico"></div></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Por producto</h2><table id="rProd"></table></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Por categoría</h2><table id="rCat"></table></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Por forma de pago</h2><table id="rPago"></table></div>
+  <button class="btn s full" id="csv">Descargar Excel (CSV)</button>
+</section>
+
+<section id="productos">
+  <div class="card"><h2 class="tit" style="margin-top:0" id="pTit">Nuevo producto</h2>
+    <div class="row"><input id="pn" placeholder="Nombre"><select id="pcat"></select></div>
+    <div class="row" style="margin-top:8px"><input id="pp" type="number" inputmode="numeric" placeholder="Precio"><input id="pc" type="number" inputmode="numeric" placeholder="Costo"><input id="ps" type="number" inputmode="numeric" placeholder="Stock (opcional)"></div>
+    <div class="row" style="margin-top:10px"><button class="btn g" id="pa" style="flex:1">Agregar</button><button class="btn s" id="pcancel" hidden>Cancelar</button></div></div>
+  <div id="pLista"></div>
+</section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="tot" id="tot">$0</div>
+  <button class="btn s" style="color:#fff;border-color:#fff" id="limpiar">Borrar</button><button class="btn" id="cobrar">Cobrar</button></div>
+
+<div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body></html>
