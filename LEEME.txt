@@ -1,7 +1,12 @@
+ESTRUCTURA
+- / (raíz): sitio público (index.html, sitio.css, contacto.js). Edita contacto.js con tus datos.
+- /trabajadores/: sistema interno (ventas, cotizaciones, etc.)
+- /assets/: logos compartidos
+
 VENTAS LAS TRES BRUJITAS
 ========================
 ARCHIVOS
-- index.html : estructura de la página (textos y secciones)
+- trabajadores/index.html : estructura de la página (textos y secciones)
 - estilos.css: ESTÉTICA (colores, tipografías, tamaños)
 - app.js     : FUNCIONALIDAD (no tocar)
 - config.js  : datos de Firebase (ya conectado)

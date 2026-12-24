@@ -1,6 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=19";
-import { montaExtra } from "./extra.js?v=19";
+import { firebaseConfig as FIREBASE } from "./config.js?v=20";
+import { montaExtra } from "./extra.js?v=20";
+import { montaMas } from "./mas.js?v=20";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -249,17 +250,17 @@ $("#csv").onclick=()=>{const L=[["fecha","hora","pago","producto","categoria","c
 // ---------- productos ----------
 $("#pcat").innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join("");
 function pintaProds(){
-  $("#pLista").innerHTML=prods.map(p=>`<div class="card item" style="border-left:8px solid ${CATS[p.cat]||CATS.Otros}"><div><b>${esc(p.nombre)}</b><br><small>${esc(p.cat||"Otros")} · Precio ${money(p.precio)} · Costo ${money(p.costo)}${tieneStock(p)?" · Stock "+p.stock:""}<br><b style="color:var(--ver)">${p.costo?`Ganancia ${money(p.precio-p.costo)} por unidad (${Math.round((p.precio-p.costo)/p.precio*100)}%)`:"Ganancia: falta ingresar el costo"}</b></small></div><div class="row"><button class="btn s" data-ed="${p.id}">Editar</button><button class="btn r" data-bp="${p.id}">✕</button></div></div>`).join("");
+  $("#pLista").innerHTML=prods.map(p=>`<div class="card item" style="border-left:8px solid ${CATS[p.cat]||CATS.Otros}"><div><b>${esc(p.nombre)}</b><br><small>${esc(p.cat||"Otros")} · Precio ${money(p.precio)} · Costo ${money(p.costo)}${tieneStock(p)?" · Stock "+p.stock:""}${p.codigo?" · ▮ "+esc(p.codigo):""}<br><b style="color:var(--ver)">${p.costo?`Ganancia ${money(p.precio-p.costo)} por unidad (${Math.round((p.precio-p.costo)/p.precio*100)}%)`:"Ganancia: falta ingresar el costo"}</b></small></div><div class="row"><button class="btn s" data-ed="${p.id}">Editar</button><button class="btn r" data-bp="${p.id}">✕</button></div></div>`).join("");
   $$("[data-bp]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar producto? Las ventas pasadas se mantienen."))store.del("productos",b.dataset.bp)});
   $$("[data-ed]").forEach(b=>b.onclick=()=>{const p=prods.find(x=>x.id===b.dataset.ed);editId=p.id;
-    $("#pn").value=p.nombre;$("#pp").value=p.precio;$("#pc").value=p.costo||"";$("#ps").value=tieneStock(p)?p.stock:"";$("#pcat").value=p.cat||"Otros";
+    $("#pn").value=p.nombre;$("#pp").value=p.precio;$("#pc").value=p.costo||"";$("#ps").value=tieneStock(p)?p.stock:"";$("#pcat").value=p.cat||"Otros";$("#pcod").value=p.codigo||"";
     $("#pTit").textContent="Editar producto";$("#pa").textContent="Guardar cambios";$("#pcancel").hidden=false;scrollTo({top:0,behavior:"smooth"})});
 }
-function limpiaForm(){editId=null;["#pn","#pp","#pc","#ps"].forEach(s=>$(s).value="");$("#pTit").textContent="Nuevo producto";$("#pa").textContent="Agregar";$("#pcancel").hidden=true}
+function limpiaForm(){editId=null;["#pn","#pp","#pc","#ps","#pcod"].forEach(s=>$(s).value="");$("#pTit").textContent="Nuevo producto";$("#pa").textContent="Agregar";$("#pcancel").hidden=true}
 $("#pcancel").onclick=limpiaForm;
 $("#pa").onclick=async()=>{const n=$("#pn").value.trim(),p=+$("#pp").value;if(!n||!p)return toast("Falta nombre o precio",true);
   const s=$("#ps").value;
-  await store.save("productos",{id:editId||uid(),nombre:n,precio:p,costo:+$("#pc").value||0,cat:$("#pcat").value,stock:s===""?null:+s});
+  await store.save("productos",{id:editId||uid(),nombre:n,precio:p,costo:+$("#pc").value||0,cat:$("#pcat").value,stock:s===""?null:+s,codigo:$("#pcod").value.trim()});
   toast(editId?"Producto actualizado":"Producto agregado");limpiaForm()};
 
 // ---------- cotización ----------
@@ -314,7 +315,7 @@ const datosEmisor=()=>[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([
 const bloqueEmisor=(lab="Emitido por")=>bloque(lab,"Las Tres Brujitas SpA",datosEmisor(),"cz-yo");
 const PIE="Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas";
 function docHTML({titulo,meta=[],cuerpo,pie}){
-  return BANDA+`<table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>${esc(titulo)}</h1>${meta.map(m=>`<p>${esc(m)}</p>`).join("")}</div></div>${cuerpo}<p class="cz-pie">${pie??PIE}</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
+  return BANDA+`<table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="../assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>${esc(titulo)}</h1>${meta.map(m=>`<p>${esc(m)}</p>`).join("")}</div></div>${cuerpo}<p class="cz-pie">${pie??PIE}</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
 const tablaDoc=(lineas,labPrecio="Precio unit.")=>`<table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">${labPrecio}</th><th class="n">Subtotal</th></tr></thead><tbody>${lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>`;
 const sumasDoc=q=>`<div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>`;
 const notasDoc=(t,lab="Notas")=>t?`<p class="cz-not"><b>${lab}:</b> ${esc(t)}</p>`:"";
@@ -370,17 +371,20 @@ pintaCot();
 // cotizar para un cliente de la libreta
 const cotizarA=c=>{vaciaCot();$("#cCli").value=c.nombre||"";$("#cRut").value=c.rut||"";$("#cTelC").value=c.tel||"";$("#cMailC").value=c.mail||"";$("#cDirC").value=c.dir||"";verCot("nueva");ir("cotizar");scrollTo({top:0})};
 const X=montaExtra({store,auth,AU,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lsG,lin,bloque,bloqueEmisor,docHTML,tablaDoc,sumasDoc,notasDoc,imprimeHTML,cotizarA,
-  empresa:()=>empresa,get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],setPedido:o=>store.save("pedidos",o),guardaProd:p=>store.save("productos",p),PIE});
+  empresa:()=>empresa,get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones,ferias:M.ferias()})[n]||[],setPedido:o=>store.save("pedidos",o),guardaProd:p=>store.save("productos",p),PIE});
+
+const M=montaMas({store,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,PIE,CATS,
+  get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],agregaCarro:id=>{cart[id]=(cart[id]||0)+1;pintaBotones()},cartN:id=>cart[id]||0,editId:()=>editId,guardaProd:p=>store.save("productos",p)});
 
 // ---------- inicio (con acceso si hay Firebase) ----------
 let iniciado=false;
 function iniciar(){
-  if(iniciado)return;iniciado=true;X.iniciar();
-  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy();pintaCotSel();X.r()});
-  store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen();X.r()});
-  store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen();X.r()});
-  store.listen("pedidos",a=>{pedidos=a;pintaPedidos();X.r()});
-  store.listen("cotizaciones",a=>{cotizaciones=a;pintaReg();X.r()});
+  if(iniciado)return;iniciado=true;X.iniciar();M.iniciar();
+  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy();pintaCotSel();X.r();M.r()});
+  store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen();X.r();M.r()});
+  store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen();X.r();M.r()});
+  store.listen("pedidos",a=>{pedidos=a;pintaPedidos();X.r();M.r()});
+  store.listen("cotizaciones",a=>{cotizaciones=a;pintaReg();X.r();M.r()});
   store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}
     const res=[empresa.tel,empresa.mail].filter(Boolean).join(" · ");$("#empResumen").textContent=res||"Toca para completar";
     if(!empAbierto){empAbierto=true;$("#empBox").open=!(empresa.tel||empresa.mail||empresa.ig||empresa.dir)}});

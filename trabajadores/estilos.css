@@ -260,3 +260,10 @@ textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
 #cotiz .cz-firmas div{flex:1;text-align:center;font-size:12px}
 #cotiz .cz-firmas i{display:block;border-top:1px solid #1F1830;margin-bottom:6px}
 #cotiz .cz-firmas b{display:block}#cotiz .cz-firmas span{color:#6A5F7E}
+
+/* escáner y catálogo */
+.scan{position:relative;background:#000;border-radius:14px;overflow:hidden;aspect-ratio:4/3;margin:8px 0}
+.scan video{width:100%;height:100%;object-fit:cover}
+.mira{position:absolute;inset:28% 8%;border:3px solid #F59A23;border-radius:12px;box-shadow:0 0 0 999px #0005;pointer-events:none}
+#cotiz h3.cz-cat{font:800 15px var(--ft);color:#4A2C7A;margin:18px 0 4px;padding-bottom:3px;border-bottom:2px solid var(--c,#F59A23);break-after:avoid}
+#cotiz .cz-cp td{padding:6px 8px}#cotiz .cz-cp tr{break-inside:avoid}
