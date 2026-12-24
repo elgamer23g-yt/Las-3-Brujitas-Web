@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=17";
+import { firebaseConfig as FIREBASE } from "./config.js?v=18";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -307,10 +307,10 @@ function guardaCot(){
 function armaDoc(q){
   const val=new Date(q.t+(q.validez||7)*864e5),f0=new Date(q.t);
   const lin=a=>a.filter(Boolean).join(" · ");
-  const emi=[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join("");
+  const emi=[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("");
   const dat=[lin([q.rut&&"RUT "+q.rut,q.tel&&"Tel. "+q.tel]),lin([q.mail,q.dir])].filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("");
-  $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-emi">${emi}</div></div><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${esc(q.num)}</p><p>Fecha: ${fecha(f0)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
-    <div class="cz-cliente"><span class="cz-lab">Cotizado a</span><p class="cz-nom">${esc(q.cliente||"—")}</p>${dat}</div>
+  $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${esc(q.num)}</p><p>Fecha: ${fecha(f0)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
+    <div class="cz-partes"><div class="cz-cliente"><span class="cz-lab">Cotizado a</span><p class="cz-nom">${esc(q.cliente||"—")}</p>${dat}</div><div class="cz-cliente cz-yo"><span class="cz-lab">Emitido por</span><p class="cz-nom">Las Tres Brujitas SpA</p>${emi}</div></div>
     <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${q.lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
     <div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>
     ${q.notas?`<p class="cz-not"><b>Notas:</b> ${esc(q.notas)}</p>`:""}

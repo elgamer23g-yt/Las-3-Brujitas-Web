@@ -237,3 +237,7 @@ header{animation:fundido .6s}
 .est button.ea.on{background:var(--ver);border-color:var(--ver);color:#fff}
 .est button.er.on{background:var(--ros);border-color:var(--ros);color:#fff}
 .kpis.dos{grid-template-columns:repeat(2,1fr)}
+
+#cotiz .cz-partes{display:flex;justify-content:space-between;gap:8mm;margin:18px 0 20px}
+#cotiz .cz-partes .cz-cliente{margin:0;flex:1;max-width:48%}
+#cotiz .cz-yo{padding:0 4mm 0 0;border-left:0;border-right:3px solid #4A2C7A;text-align:right}
