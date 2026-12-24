@@ -5,7 +5,7 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=10">
+<link rel="stylesheet" href="estilos.css?v=12">
 </head><body>
 <div id="splash"><img src="assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div class="splash-bar"><i></i></div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("out")},1500)</script>
@@ -68,17 +68,21 @@
 </section>
 
 <section id="cotizar">
+  <details class="card emp" id="empBox"><summary><span><b>Datos de la empresa</b><small class="mut" id="empResumen">Toca para completar</small></span></summary>
+    <p class="mut" style="margin:10px 0">Aparecen al pie de todas las cotizaciones y se guardan para todos los dispositivos.</p>
+    <div class="row"><input id="eTel" type="tel" placeholder="Teléfono"><input id="eMail" type="email" placeholder="Correo electrónico"></div>
+    <div class="row" style="margin-top:8px"><input id="eIg" placeholder="Instagram / web"><input id="eDir" placeholder="Dirección o lugar de feria"></div></details>
   <div class="card"><h2 class="tit" style="margin-top:0">Datos de la cotización</h2>
-    <div class="row"><input id="cCli" placeholder="Cliente (opcional)"><input id="cVal" type="number" inputmode="numeric" value="7" title="Días de validez" style="max-width:110px"><small class="mut">días de validez</small></div>
+    <div class="row"><input id="cCli" placeholder="Cliente (opcional)" style="flex:1 1 100%"></div>
+    <div class="row" style="margin-top:8px"><input id="cVal" type="number" inputmode="numeric" value="7" title="Días de validez" style="flex:none;width:86px"><span class="mut">días de validez</span></div>
     <div class="row" style="margin-top:8px"><input id="cNot" placeholder="Notas (ej: abono 50% para iniciar, entrega en 5 días)"></div>
 </div>
-  <div class="card"><h2 class="tit" style="margin-top:0">Datos de la empresa</h2><p class="mut" style="margin:0 0 10px">Aparecen al pie de todas las cotizaciones y se guardan para todos los dispositivos.</p>
-    <div class="row"><input id="eTel" type="tel" placeholder="Teléfono"><input id="eMail" type="email" placeholder="Correo electrónico"></div>
-    <div class="row" style="margin-top:8px"><input id="eIg" placeholder="Instagram / web"><input id="eDir" placeholder="Dirección o lugar de feria"></div></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Agregar ítems</h2>
-    <div class="row"><select id="cSel"></select><input id="cQty" type="number" inputmode="numeric" value="1" style="max-width:80px"><button class="btn g" id="cAddP">Agregar</button></div>
+    <div class="row"><select id="cSel" style="flex:1 1 100%"></select></div>
+    <div class="row" style="margin-top:8px"><input id="cQty" type="number" inputmode="numeric" value="1" style="flex:none;width:86px"><span class="mut">unidades</span><button class="btn g" id="cAddP" style="margin-left:auto">Agregar</button></div>
     <p class="mut" style="margin:12px 0 6px">O un ítem a medida (chapitas o estampados personalizados):</p>
-    <div class="row"><input id="cDesc" placeholder="Descripción"><input id="cLn" type="number" inputmode="numeric" value="1" style="max-width:80px"><input id="cLp" type="number" inputmode="numeric" placeholder="Precio c/u" style="max-width:130px"><button class="btn g" id="cAddL">Agregar</button></div></div>
+    <div class="row"><input id="cDesc" placeholder="Descripción" style="flex:1 1 100%"></div>
+    <div class="row" style="margin-top:8px"><input id="cLn" type="number" inputmode="numeric" value="1" style="flex:none;width:86px" aria-label="Cantidad"><input id="cLp" type="number" inputmode="numeric" placeholder="Precio c/u" style="flex:1"><button class="btn g" id="cAddL">Agregar</button></div></div>
   <div id="cLineas"></div>
   <div class="card"><div class="row"><input id="cDes" type="number" inputmode="numeric" placeholder="Descuento $ (opcional)"><div class="ctot">Total <b id="cTot">$0</b></div></div>
     <div class="row" style="margin-top:12px"><button class="btn g" id="cPrint" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="cWsp" style="flex:1">WhatsApp</button><button class="btn s" id="cLimpia">Vaciar</button></div></div>
@@ -124,5 +128,5 @@
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 <div id="cotiz"></div>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=12"></script>
 </body></html>

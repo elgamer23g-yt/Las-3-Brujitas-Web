@@ -203,3 +203,11 @@ section.on>*:nth-child(5){animation-delay:.2s}section.on>*:nth-child(6){animatio
 .grafico div:nth-child(2n) i{animation-delay:.05s}.grafico div:nth-child(3n) i{animation-delay:.1s}
 header{animation:fundido .6s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* recuadro de datos de la empresa (arriba, plegable) */
+.emp summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.emp summary::-webkit-details-marker{display:none}
+.emp summary span{display:flex;flex-direction:column}
+.emp summary small{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
+.emp summary::after{content:"Editar";font:700 13px var(--fx);color:var(--mor);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.emp[open] summary::after{content:"Cerrar"}

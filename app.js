@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=10";
+import { firebaseConfig as FIREBASE } from "./config.js?v=12";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -274,7 +274,7 @@ function pintaCot(){
   $$("[data-cd]").forEach(x=>x.onclick=()=>{cot.splice(+x.dataset.cd,1);pintaCot()});
 }
 $("#cDes").oninput=pintaCot;
-let empresa={};
+let empresa={},empAbierto=false;
 const camposE={tel:"#eTel",mail:"#eMail",ig:"#eIg",dir:"#eDir"};
 let eT;Object.values(camposE).forEach(q=>$(q).oninput=()=>{clearTimeout(eT);eT=setTimeout(()=>{const o={id:"empresa"};for(const k in camposE)o[k]=$(camposE[k]).value.trim();store.save("ajustes",o)},700)});
 let cotNum=null;
@@ -313,7 +313,9 @@ function iniciar(){
   store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen()});
   store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen()});
   store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});
-  store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}});
+  store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}
+    const res=[empresa.tel,empresa.mail].filter(Boolean).join(" · ");$("#empResumen").textContent=res||"Toca para completar";
+    if(!empAbierto){empAbierto=true;$("#empBox").open=!(empresa.tel||empresa.mail||empresa.ig||empresa.dir)}});
 }
 pintaCats();
 // el logo lleva al inicio; al recargar se vuelve a la sección en la que estabas
