@@ -217,3 +217,6 @@ header{animation:fundido .6s}
 #cotiz .cz-datos .cz-cli{margin:0}
 #cotiz .cz-emp{display:flex;flex-direction:column;gap:1px;min-width:62mm;border:1px solid #E9E0CF;border-left:4px solid #F59A23;border-radius:4px;padding:7px 11px;font-size:12px;line-height:1.5;text-align:left}
 #cotiz .cz-emp b{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:#4A2C7A;margin-bottom:2px}
+
+#cotiz .cz-cli span{display:block;font-size:12px;line-height:1.5}
+#cotiz .cz-emp{max-width:84mm}

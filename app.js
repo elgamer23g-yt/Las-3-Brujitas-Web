@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=13";
+import { firebaseConfig as FIREBASE } from "./config.js?v=14";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -275,7 +275,7 @@ function pintaCot(){
 }
 $("#cDes").oninput=pintaCot;
 let empresa={},empAbierto=false;
-const camposE={tel:"#eTel",mail:"#eMail",ig:"#eIg",dir:"#eDir"};
+const camposE={rut:"#eRut",giro:"#eGiro",tel:"#eTel",mail:"#eMail",ig:"#eIg",dir:"#eDir"};
 let eT;Object.values(camposE).forEach(q=>$(q).oninput=()=>{clearTimeout(eT);eT=setTimeout(()=>{const o={id:"empresa"};for(const k in camposE)o[k]=$(camposE[k]).value.trim();store.save("ajustes",o)},700)});
 let cotNum=null;
 const nuevoNum=()=>{const y=new Date().getFullYear();let n=(+lsG("cotSeq"+y)||0)+1;try{localStorage.setItem("cotSeq"+y,n)}catch(e){}return y+"-"+String(n).padStart(3,"0")};
@@ -283,14 +283,15 @@ $("#cAddP").onclick=()=>{const p=prods.find(x=>x.id===$("#cSel").value);if(!p)re
   const l=cot.find(x=>x.pid===p.id);if(l)l.n+=n;else cot.push({pid:p.id,desc:p.nombre,n,precio:p.precio});$("#cQty").value=1;pintaCot()};
 $("#cAddL").onclick=()=>{const d=$("#cDesc").value.trim(),pr=+$("#cLp").value;if(!d||!pr)return toast("Falta descripción o precio",true);
   cot.push({desc:d,n:Math.max(1,+$("#cLn").value||1),precio:pr});$("#cDesc").value=$("#cLp").value="";$("#cLn").value=1;pintaCot()};
-$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];cotNum=null;$("#cDes").value="";pintaCot()};
+$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];cotNum=null;["#cCli","#cRut","#cTelC","#cMailC","#cDirC","#cNot"].forEach(q=>$(q).value="");$("#cDes").value="";pintaCot()};
 function armaDoc(){
   const {sub,d,tot}=totalesCot(),hoy=new Date(),val=new Date(Date.now()+(+$("#cVal").value||7)*864e5);
   if(!cotNum)cotNum=nuevoNum();const num=cotNum;
-  const filas=[["Teléfono",empresa.tel],["Correo",empresa.mail],["Instagram / web",empresa.ig],["Dirección",empresa.dir]].filter(f=>f[1]);
+  const filas=[["RUT",empresa.rut],["Giro",empresa.giro],["Teléfono",empresa.tel],["Correo",empresa.mail],["Instagram / web",empresa.ig],["Dirección",empresa.dir]].filter(f=>f[1]);
+  const filasCli=[["RUT","#cRut"],["Teléfono","#cTelC"],["Correo","#cMailC"],["Dirección","#cDirC"]].map(([t,q])=>[t,$(q).value.trim()]).filter(f=>f[1]).map(f=>`<span>${f[0]}: ${esc(f[1])}</span>`).join("");
   const cajaEmp=filas.length?`<div class="cz-emp"><b>Contacto</b>${filas.map(f=>`<span>${f[0]}: ${esc(f[1])}</span>`).join("")}</div>`:"";
   $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${num}</p><p>Fecha: ${fecha(hoy)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
-    <div class="cz-datos"><p class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}</p>${cajaEmp}</div>
+    <div class="cz-datos"><div class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}${filasCli}</div>${cajaEmp}</div>
     <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${cot.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
     <div class="cz-sum">${d?`<p>Subtotal: ${money(sub)}</p><p>Descuento: −${money(d)}</p>`:""}<p class="cz-total">TOTAL: ${money(tot)}</p></div>
     ${$("#cNot").value.trim()?`<p class="cz-not"><b>Notas:</b> ${esc($("#cNot").value.trim())}</p>`:""}
