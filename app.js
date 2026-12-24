@@ -1,7 +1,8 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js";
+import { firebaseConfig as FIREBASE } from "./config.js?v=4";
 
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
+const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
 const money=n=>"$"+Math.round(n||0).toLocaleString("es-CL");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dia=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -96,7 +97,7 @@ function pintaBotones(){
   $("#vacio").hidden=prods.length>0;
   $("#botones").innerHTML=lista.map(p=>{
     const quedan=tieneStock(p)?`<em class="${p.stock<=3?"bajo":""}">${p.stock>0?"quedan "+p.stock:"agotado"}</em>`:"";
-    return `<button class="prod" style="--c:${CATS[p.cat]||CATS.Otros}" data-id="${p.id}"><span class="em">${EMO[p.cat]||EMO.Otros}</span>${esc(p.nombre)}<small>${money(p.precio)}</small>${quedan}${cart[p.id]?`<b>${cart[p.id]}</b><u class="menos" aria-label="Quitar uno">−</u>`:""}</button>`}).join("");
+    return `<button class="prod" style="--c:${CATS[p.cat]||CATS.Otros}" data-id="${p.id}">${esc(p.nombre)}<small>${money(p.precio)}</small>${quedan}${cart[p.id]?`<b>${cart[p.id]}</b><u class="menos" aria-label="Quitar uno">−</u>`:""}</button>`}).join("");
   $$(".prod").forEach(b=>{
     b.onclick=e=>{const p=prods.find(x=>x.id===b.dataset.id);
       if(e.target.closest(".menos")){const i=p.id;if(cart[i]&&!--cart[i])delete cart[i];return pintaBotones()}

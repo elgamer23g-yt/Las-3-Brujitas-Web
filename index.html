@@ -5,7 +5,7 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-color-claro.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=4">
 </head><body>
 
 <!-- Pantalla de acceso (solo aparece cuando Firebase está conectado) -->
@@ -21,25 +21,25 @@
 </div>
 
 <header>
-  <button id="menuBtn" aria-label="Abrir menú">☰<i id="bMenu" hidden></i></button>
   <img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas">
   <div id="reloj"><span id="punto" class="mid"></span><b id="hora">--:--</b></div>
+  <button id="menuBtn" aria-label="Abrir menú">☰<i id="bMenu" hidden></i></button>
 </header>
 <div id="scrim"></div>
 <nav id="nav" aria-label="Menú">
-  <div class="dhead"><img src="assets/sello-color-claro.svg" alt="Las Tres Brujitas"></div>
-  <button data-t="vender" class="on"><span>🛍️</span>Vender</button>
-  <button data-t="hoy"><span>☀️</span>Hoy</button>
-  <button data-t="pedidos"><span>🎨</span>Pedidos <i id="bPed" hidden></i></button>
-  <button data-t="gastos"><span>🧾</span>Gastos</button>
-  <button data-t="resumen"><span>📊</span>Resumen</button>
-  <button data-t="productos"><span>📦</span>Productos</button>
+  <p class="ntit">Menú</p>
+  <button data-t="vender" class="on">Vender</button>
+  <button data-t="hoy">Hoy</button>
+  <button data-t="pedidos">Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="gastos">Gastos</button>
+  <button data-t="resumen">Resumen</button>
+  <button data-t="productos">Productos</button>
   <div class="dfoot"><span id="estado">…</span><button id="probar" class="btn s mini">Probar conexión</button><button id="salir" class="btn s mini" hidden>Cerrar sesión</button></div>
 </nav>
 
 <main>
 <section id="vender" class="on">
-  <div class="hola"><h2>¡Hola, brujitas!</h2><p id="fecha"></p></div>
+  <p id="fecha" class="fecha"></p>
   <input id="busca" type="search" placeholder="Buscar producto…" class="full">
   <div class="chips row" id="cats"></div>
   <div class="grid" id="botones"></div>
@@ -94,15 +94,15 @@
 <div class="bar" id="bar" hidden>
   <div class="bresumen"><div class="tot" id="tot">$0</div><div class="lineas" id="lineas"></div><button class="btn s mini" id="limpiar">Vaciar</button></div>
   <div class="bpagos">
-    <button class="btn pay p1" data-pago="Efectivo">💵<br>Efectivo</button>
-    <button class="btn pay p2" data-pago="Débito">💳<br>Débito</button>
-    <button class="btn pay p3" data-pago="Transferencia">📲<br>Transfer.</button>
-    <button class="btn pay p4" id="mas" aria-label="Descuento y vuelto">⋯<br>Más</button>
+    <button class="btn pay p1" data-pago="Efectivo">Efectivo</button>
+    <button class="btn pay p2" data-pago="Débito">Débito</button>
+    <button class="btn pay p3" data-pago="Transferencia">Transfer.</button>
+    <button class="btn pay p4" id="mas" aria-label="Descuento y vuelto">Más</button>
   </div>
 </div>
 <div id="snack" hidden><span id="snackTxt"></span><button id="deshacer">Deshacer</button></div>
 
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=4"></script>
 </body></html>
