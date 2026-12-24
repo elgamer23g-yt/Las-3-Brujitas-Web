@@ -168,7 +168,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 #cotiz .cz-pie{margin-top:30px;padding-top:10px;border-top:1px solid #E9E0CF;font-size:12px;color:#7A6F8C;text-align:center}
 
 /* franjas de colores de esquina a esquina (como el membrete del manual) */
-#cotiz .cz-band{display:block;width:100%;height:12mm}
+#cotiz .cz-band{display:block;width:100%;height:8mm}
 #cotiz .wz{width:100%;border-collapse:collapse}
 #cotiz .wz>thead>tr>td,#cotiz .wz>tbody>tr>td,#cotiz .wz>tfoot>tr>td{padding:0 14mm;border:0}
 #cotiz .wz .sp{height:9mm}
