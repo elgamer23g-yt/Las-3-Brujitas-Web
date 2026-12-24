@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=16";
+import { firebaseConfig as FIREBASE } from "./config.js?v=17";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -317,7 +317,9 @@ function armaDoc(q){
     <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
 function imprime(q){armaDoc(q);const t0=document.title;
   document.title=("Cotización "+q.num+(q.cliente?" - "+q.cliente:"")).replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
-  addEventListener("afterprint",()=>{document.title=t0},{once:true});setTimeout(()=>print(),150)}
+  addEventListener("afterprint",()=>{document.title=t0},{once:true});const imgs=[...document.querySelectorAll("#cotiz img")];
+  const listo=Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=i.onerror=r})));
+  Promise.race([listo,new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>print(),100))}
 $("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);imprime(guardaCot())};
 $("#cGuarda").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot();toast("Guardada: N° "+q.num)};
 $("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot(),val=new Date(q.t+q.validez*864e5);
