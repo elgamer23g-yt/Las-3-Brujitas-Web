@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=5";
+import { firebaseConfig as FIREBASE } from "./config.js?v=6";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -23,9 +23,11 @@ if (FIREBASE.apiKey) {
   const app = A.initializeApp(FIREBASE);
   // Long-polling: funciona aunque la red/navegador bloquee la conexión en tiempo real.
   // Cache local persistente: lo registrado sin internet queda en el teléfono y se envía solo.
+  // Si tu base de Firestore NO se llama "(default)", agrega databaseId:"nombre" en config.js
+  const DBID = FIREBASE.databaseId || "(default)";
   let db;
-  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true }); }
-  catch (e) { console.warn("sin cache persistente", e); try { db = F.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch (e2) { db = F.getFirestore(app); } }
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true }, DBID); }
+  catch (e) { console.warn("sin cache persistente", e); try { db = F.initializeFirestore(app, { experimentalForceLongPolling: true }, DBID); } catch (e2) { db = F.getFirestore(app, DBID); } }
   auth = AU.getAuth(app);
   await AU.setPersistence(auth, AU.browserLocalPersistence).catch(() => {});
 
@@ -45,7 +47,7 @@ if (FIREBASE.apiKey) {
     del: (c, id) => { F.deleteDoc(F.doc(db, c, id)).catch(e => { console.error("del", c, e); toast(explica(e), true); }); return Promise.resolve(); },
     prueba: async () => {
       // 1) Diagnóstico directo contra Google (sin pasar por la librería): dice exactamente qué falta.
-      const id=FIREBASE.projectId, base="https://firestore.googleapis.com/v1/projects/"+id+"/databases/(default)/documents/diagnostico";
+      const id=FIREBASE.projectId, base="https://firestore.googleapis.com/v1/projects/"+id+"/databases/"+encodeURIComponent(DBID)+"/documents/diagnostico";
       let msg="", ok=false;
       try{
         const r=await fetch(base+"?key="+FIREBASE.apiKey+"&pageSize=1");
@@ -53,7 +55,7 @@ if (FIREBASE.apiKey) {
         const st=j.error?.status||"", tx=(j.error?.message||"");
         if(r.ok){ok=true;msg="✅ La base de datos Firestore existe y responde."}
         else if(st==="PERMISSION_DENIED"&&/has not been used|is disabled|SERVICE_DISABLED/i.test(tx+JSON.stringify(j))) msg="❌ La API de Cloud Firestore está desactivada en el proyecto «"+id+"».\n\nActívala aquí y espera 1-2 minutos:\nhttps://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project="+id;
-        else if(r.status===404||st==="NOT_FOUND"||/does not exist/i.test(tx)) msg="❌ No existe la base de datos Firestore en el proyecto «"+id+"».\n\nEn Firebase: Compilación → Firestore Database → Crear base de datos (debe llamarse (default); no es Realtime Database).";
+        else if(r.status===404||st==="NOT_FOUND"||/does not exist/i.test(tx)) msg="❌ No existe una base Firestore llamada «"+DBID+"» en el proyecto «"+id+"».\n\nSi ves datos en Firebase, tu base tiene otro nombre: mira el ID arriba de la pestaña Datos y agrégalo en config.js como databaseId:\"nombre\". Si no tienes ninguna, créala con ID (default).";
         else if(st==="PERMISSION_DENIED") {ok=true;msg="✅ La base existe y responde. Las reglas piden iniciar sesión (normal)."}
         else if(r.status===400&&/API key/i.test(tx)) msg="❌ La apiKey de config.js no es válida: "+tx;
         else msg="⚠️ Google respondió "+r.status+" "+st+": "+tx;
