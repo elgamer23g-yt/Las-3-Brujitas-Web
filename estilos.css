@@ -220,3 +220,14 @@ header{animation:fundido .6s}
 
 #cotiz .cz-cli span{display:block;font-size:12px;line-height:1.5}
 #cotiz .cz-emp{max-width:84mm}
+
+/* tarjetas de Cliente y Empresa (estilo del manual de marca) */
+#cotiz .cz-datos{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:18px 0 20px;align-items:stretch}
+#cotiz .cz-caja{position:relative;border:1.3px solid var(--c);border-radius:3.5mm;padding:6mm 4.5mm 3.5mm;background:#FFF8EC;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cotiz .cz-caja.cli{--c:#4A2C7A}#cotiz .cz-caja.emp{--c:#F59A23}
+#cotiz .cz-etq{position:absolute;top:-2.7mm;left:4mm;background:var(--c);color:#fff;font:800 9px var(--fx);letter-spacing:1.6px;text-transform:uppercase;padding:1mm 3.2mm;border-radius:99px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#cotiz .cz-caja.emp .cz-etq{color:#1F1830}
+#cotiz .cz-nom{font:800 15px/1.2 var(--ft);margin:0 0 6px;color:#1F1830}
+#cotiz dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0}
+#cotiz dt{font:700 8.5px var(--fx);letter-spacing:1px;text-transform:uppercase;color:#7A6F8C;padding-top:2.5px}
+#cotiz dd{margin:0;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
