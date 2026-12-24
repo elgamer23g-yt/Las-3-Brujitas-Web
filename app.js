@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=15";
+import { firebaseConfig as FIREBASE } from "./config.js?v=16";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -175,7 +175,7 @@ $("#mas").onclick=()=>{
     const r=+$("#mRecIn").value||0;$("#mVuelto").textContent=ef&&r?(r>=tot?"Vuelto: "+money(r-tot):"Faltan "+money(tot-r)):"";return d};
   ["#mDes","#mRecIn"].forEach(x=>$(x).oninput=calc);$("#mPago").onchange=calc;calc();
   $("#mNo").onclick=cerrar;
-  $("#mCot").onclick=()=>{cot=items.map(i=>({pid:i.pid,desc:i.nombre,n:i.n,precio:i.precio}));cotNum=null;cerrar();pintaCot();ir("cotizar")};
+  $("#mCot").onclick=()=>{cot=items.map(i=>({pid:i.pid,desc:i.nombre,n:i.n,precio:i.precio}));sinNum();cerrar();pintaCot();ir("cotizar")};
   $("#mOk").onclick=async()=>{const d=calc(),pago=$("#mPago").value;cerrar();await registrar(items,pago,d)};
 };
 
@@ -277,35 +277,80 @@ $("#cDes").oninput=pintaCot;
 let empresa={},empAbierto=false;
 const camposE={rut:"#eRut",giro:"#eGiro",tel:"#eTel",mail:"#eMail",ig:"#eIg",dir:"#eDir"};
 let eT;Object.values(camposE).forEach(q=>$(q).oninput=()=>{clearTimeout(eT);eT=setTimeout(()=>{const o={id:"empresa"};for(const k in camposE)o[k]=$(camposE[k]).value.trim();store.save("ajustes",o)},700)});
-let cotNum=null;
-const nuevoNum=()=>{const y=new Date().getFullYear();let n=(+lsG("cotSeq"+y)||0)+1;try{localStorage.setItem("cotSeq"+y,n)}catch(e){}return y+"-"+String(n).padStart(3,"0")};
+let cotNum=null,cotId=null,cotT=null,cotizaciones=[],regFiltro="Todas";
+const sinNum=()=>{cotNum=null;cotId=null;cotT=null;$("#cEdit").hidden=true};
+const nuevoNum=()=>{const y=new Date().getFullYear();
+  const usados=cotizaciones.map(q=>q.num||"").filter(n=>n.startsWith(y+"-")).map(n=>+n.split("-")[1]||0);
+  const n=Math.max(0,+lsG("cotSeq"+y)||0,...usados)+1;try{localStorage.setItem("cotSeq"+y,n)}catch(e){}return y+"-"+String(n).padStart(3,"0")};
 $("#cAddP").onclick=()=>{const p=prods.find(x=>x.id===$("#cSel").value);if(!p)return toast("Elige un producto",true);const n=Math.max(1,+$("#cQty").value||1);
   const l=cot.find(x=>x.pid===p.id);if(l)l.n+=n;else cot.push({pid:p.id,desc:p.nombre,n,precio:p.precio});$("#cQty").value=1;pintaCot()};
 $("#cAddL").onclick=()=>{const d=$("#cDesc").value.trim(),pr=+$("#cLp").value;if(!d||!pr)return toast("Falta descripción o precio",true);
   cot.push({desc:d,n:Math.max(1,+$("#cLn").value||1),precio:pr});$("#cDesc").value=$("#cLp").value="";$("#cLn").value=1;pintaCot()};
-$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];cotNum=null;["#cCli","#cRut","#cTelC","#cMailC","#cDirC","#cNot"].forEach(q=>$(q).value="");$("#cDes").value="";pintaCot()};
-function armaDoc(){
-  const {sub,d,tot}=totalesCot(),hoy=new Date(),val=new Date(Date.now()+(+$("#cVal").value||7)*864e5);
-  if(!cotNum)cotNum=nuevoNum();const num=cotNum;
-  const caja=(cl,etq,nombre,f)=>`<div class="cz-caja ${cl}"><span class="cz-etq">${etq}</span><p class="cz-nom">${esc(nombre)}</p>${f.length?`<dl>${f.map(([t,v])=>`<dt>${t}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`:""}</div>`;
-  const filasEmp=[["RUT",empresa.rut],["Giro",empresa.giro],["Teléfono",empresa.tel],["Correo",empresa.mail],["Web / IG",empresa.ig],["Dirección",empresa.dir]].filter(f=>f[1]);
-  const filasCli=[["RUT","#cRut"],["Teléfono","#cTelC"],["Correo","#cMailC"],["Dirección","#cDirC"]].map(([t,q])=>[t,$(q).value.trim()]).filter(f=>f[1]);
-  const cajas=caja("cli","Cliente",$("#cCli").value.trim()||"—",filasCli)+caja("emp","Empresa","Las Tres Brujitas SpA",filasEmp);
-  $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${num}</p><p>Fecha: ${fecha(hoy)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
-    <div class="cz-datos">${cajas}</div>
-    <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${cot.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
-    <div class="cz-sum">${d?`<p>Subtotal: ${money(sub)}</p><p>Descuento: −${money(d)}</p>`:""}<p class="cz-total">TOTAL: ${money(tot)}</p></div>
-    ${$("#cNot").value.trim()?`<p class="cz-not"><b>Notas:</b> ${esc($("#cNot").value.trim())}</p>`:""}
-    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`;
-  return {num,tot,val};
-}
-$("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {num}=armaDoc();
-  const cli=$("#cCli").value.trim(),t0=document.title;
-  document.title=("Cotización "+num+(cli?" - "+cli:"")).replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
-  addEventListener("afterprint",()=>{document.title=t0},{once:true});setTimeout(()=>print(),150)};
-$("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {tot,val}=armaDoc(),cli=$("#cCli").value.trim();
-  const txt=`*Cotización ${cotNum} · Las Tres Brujitas*\n${cli?"Cliente: "+cli+"\n":""}\n`+cot.map(l=>`• ${l.n}× ${l.desc}: ${money(l.n*l.precio)}`).join("\n")+`\n\n*Total: ${money(tot)}*\nVálida hasta el ${fecha(val)}`+($("#cNot").value.trim()?"\n"+$("#cNot").value.trim():"");
+const vaciaCot=()=>{cot=[];sinNum();["#cCli","#cRut","#cTelC","#cMailC","#cDirC","#cNot","#cDes"].forEach(q=>$(q).value="");$("#cVal").value=7;pintaCot()};
+$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;vaciaCot()};
+
+// lee el formulario como un objeto de cotización
+function leeForm(){const {sub,d,tot}=totalesCot();
+  return {cliente:$("#cCli").value.trim(),rut:$("#cRut").value.trim(),tel:$("#cTelC").value.trim(),mail:$("#cMailC").value.trim(),dir:$("#cDirC").value.trim(),
+    validez:+$("#cVal").value||7,notas:$("#cNot").value.trim(),desc:d,sub,total:tot,lineas:cot.map(l=>({...l}))}}
+// guarda (o actualiza) la cotización en el registro; asigna el N° la primera vez
+function guardaCot(){
+  if(!cotNum)cotNum=nuevoNum();
+  if(!cotId){cotId=uid();cotT=Date.now()}
+  const previa=cotizaciones.find(x=>x.id===cotId);
+  const q={...leeForm(),id:cotId,num:cotNum,t:cotT,estado:previa?.estado||"Pendiente"};
+  store.save("cotizaciones",q);
+  const e=$("#cEdit");e.textContent="Cotización N° "+cotNum+" guardada en el registro. Los cambios se guardan al imprimir, enviar o tocar Guardar.";e.hidden=false;
+  return q}
+
+// ---- documento imprimible (estilo editorial, sin recuadros) ----
+function armaDoc(q){
+  const val=new Date(q.t+(q.validez||7)*864e5),f0=new Date(q.t);
+  const lin=a=>a.filter(Boolean).join(" · ");
+  const emi=[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean).map(t=>`<p>${esc(t)}</p>`).join("");
+  const dat=[lin([q.rut&&"RUT "+q.rut,q.tel&&"Tel. "+q.tel]),lin([q.mail,q.dir])].filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("");
+  $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-emi">${emi}</div></div><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${esc(q.num)}</p><p>Fecha: ${fecha(f0)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
+    <div class="cz-cliente"><span class="cz-lab">Cotizado a</span><p class="cz-nom">${esc(q.cliente||"—")}</p>${dat}</div>
+    <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${q.lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
+    <div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>
+    ${q.notas?`<p class="cz-not"><b>Notas:</b> ${esc(q.notas)}</p>`:""}
+    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
+function imprime(q){armaDoc(q);const t0=document.title;
+  document.title=("Cotización "+q.num+(q.cliente?" - "+q.cliente:"")).replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
+  addEventListener("afterprint",()=>{document.title=t0},{once:true});setTimeout(()=>print(),150)}
+$("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);imprime(guardaCot())};
+$("#cGuarda").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot();toast("Guardada: N° "+q.num)};
+$("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot(),val=new Date(q.t+q.validez*864e5);
+  const txt=`*Cotización ${q.num} · Las Tres Brujitas*\n${q.cliente?"Cliente: "+q.cliente+"\n":""}\n`+q.lineas.map(l=>`• ${l.n}× ${l.desc}: ${money(l.n*l.precio)}`).join("\n")+`\n\n*Total: ${money(q.total)}*\nVálida hasta el ${fecha(val)}`+(q.notas?"\n"+q.notas:"");
   window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
+
+// ---- registro de cotizaciones ----
+const verCot=t=>{$$("#cTabs button").forEach(b=>b.classList.toggle("on",b.dataset.ct===t));$("#cNueva").hidden=t!=="nueva";$("#cReg").hidden=t!=="reg"};
+$$("#cTabs button").forEach(b=>b.onclick=()=>verCot(b.dataset.ct));
+$$("#cFiltro button").forEach(b=>b.onclick=()=>{regFiltro=b.dataset.cf;$$("#cFiltro button").forEach(x=>x.classList.toggle("on",x===b));pintaReg()});
+const cargaCot=(q,duplicar)=>{cot=q.lineas.map(l=>({...l}));
+  $("#cCli").value=q.cliente||"";$("#cRut").value=q.rut||"";$("#cTelC").value=q.tel||"";$("#cMailC").value=q.mail||"";$("#cDirC").value=q.dir||"";
+  $("#cVal").value=q.validez||7;$("#cNot").value=q.notas||"";$("#cDes").value=q.desc||"";
+  if(duplicar)sinNum();else{cotNum=q.num;cotId=q.id;cotT=q.t;const e=$("#cEdit");e.textContent="Editando la cotización N° "+q.num;e.hidden=false}
+  pintaCot();verCot("nueva");scrollTo({top:0})};
+function pintaReg(){
+  const n=cotizaciones.length;$("#cCount").textContent=n;$("#cCount").hidden=!n;
+  const suma=e=>cotizaciones.filter(q=>q.estado===e).reduce((s,q)=>s+q.total,0),cuenta=e=>cotizaciones.filter(q=>q.estado===e).length;
+  numTo("#kPend",suma("Pendiente"));numTo("#kAcep",suma("Aceptada"));
+  $("#kPendT").textContent="Pendientes ("+cuenta("Pendiente")+")";$("#kAcepT").textContent="Aceptadas ("+cuenta("Aceptada")+")";
+  const lista=[...cotizaciones].sort((a,b)=>b.t-a.t).filter(q=>regFiltro==="Todas"||q.estado===regFiltro);
+  const cls={Pendiente:"ep",Aceptada:"ea",Rechazada:"er"};
+  $("#cLista").innerHTML=lista.map(q=>`<div class="card"><div class="item"><div><b>N° ${esc(q.num)}</b> · ${esc(q.cliente||"Sin cliente")}<br><small>${fecha(new Date(q.t))} · válida hasta ${fecha(new Date(q.t+(q.validez||7)*864e5))} · ${q.lineas.length} ítem${q.lineas.length===1?"":"s"}</small></div><b class="ctotq">${money(q.total)}</b></div>
+    <div class="chips est row" style="margin:10px 0 8px">${["Pendiente","Aceptada","Rechazada"].map(e=>`<button class="${cls[e]} ${q.estado===e?"on":""}" data-re="${q.id}|${e}">${e}</button>`).join("")}</div>
+    <div class="row"><button class="btn s mini" data-ra="${q.id}">Abrir</button><button class="btn s mini" data-rp="${q.id}">PDF</button><button class="btn s mini" data-rd="${q.id}">Duplicar</button><button class="btn r" data-rx="${q.id}" style="margin-left:auto">✕</button></div></div>`).join("")
+    ||"<p class='mut' style='text-align:center;padding:24px 0'>Aún no hay cotizaciones"+(regFiltro==="Todas"?" guardadas.":" con ese estado.")+"</p>";
+  const get=id=>cotizaciones.find(x=>x.id===id);
+  $$("[data-re]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.re.split("|");store.save("cotizaciones",{...get(id),estado:e})});
+  $$("[data-ra]").forEach(b=>b.onclick=()=>cargaCot(get(b.dataset.ra),false));
+  $$("[data-rd]").forEach(b=>b.onclick=()=>{cargaCot(get(b.dataset.rd),true);toast("Copia lista para editar")});
+  $$("[data-rp]").forEach(b=>b.onclick=()=>imprime(get(b.dataset.rp)));
+  $$("[data-rx]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar esta cotización del registro?")){if(cotId===b.dataset.rx)sinNum();store.del("cotizaciones",b.dataset.rx)}});
+}
 pintaCot();
 
 // ---------- inicio (con acceso si hay Firebase) ----------
@@ -316,6 +361,7 @@ function iniciar(){
   store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen()});
   store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen()});
   store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});
+  store.listen("cotizaciones",a=>{cotizaciones=a;pintaReg()});
   store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}
     const res=[empresa.tel,empresa.mail].filter(Boolean).join(" · ");$("#empResumen").textContent=res||"Toca para completar";
     if(!empAbierto){empAbierto=true;$("#empBox").open=!(empresa.tel||empresa.mail||empresa.ig||empresa.dir)}});
