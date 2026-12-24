@@ -7,7 +7,7 @@ export  const firebaseConfig = {
     projectId: "brujitas-ventas",
     storageBucket: "brujitas-ventas.firebasestorage.app",
     messagingSenderId: "1039126024922",
-    databaseId: "ventas",
+    databaseId: "(default)",
     appId: "1:1039126024922:web:8a0992903428de57f1cbe3"
   };
 // =============================================
