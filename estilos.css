@@ -129,3 +129,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 .dhead .ntit{margin:0}
 .diag{white-space:pre-wrap;font-size:15px;line-height:1.5;margin:8px 0 14px}
 .diag a{color:var(--mor);font-weight:700;word-break:break-all}
+
+.logo-link{display:block;margin-right:auto;line-height:0}.logo-link .logo{margin-right:0}

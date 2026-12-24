@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=6";
+import { firebaseConfig as FIREBASE } from "./config.js?v=7";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -97,6 +97,7 @@ $("#menuBtn").onclick=abreMenu;$("#scrim").onclick=cierraMenu;
 $("#probar").onclick=()=>{cierraMenu();store.prueba()};
 function ir(t){
   cierraMenu();
+  try{localStorage.setItem("seccion",t)}catch(e){}
   $$("#nav button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
   $$("section").forEach(s=>s.classList.toggle("on",s.id===t));
   barra();
@@ -217,8 +218,7 @@ function tabla(id,cab,filas){$(id).innerHTML=`<tr>${cab.map((c,i)=>`<th class="$
 function pintaResumen(){
   const v=ventas.filter(x=>x.t>=desde()),g=gastos.filter(x=>x.t>=desde());
   const tot=v.reduce((s,x)=>s+x.total,0),gan=v.reduce((s,x)=>s+x.total-x.costo,0),gas=g.reduce((s,x)=>s+x.monto,0);
-  $("#rTot").textContent=money(tot);$("#rN").textContent=v.length;$("#rGan").textContent=money(gan);
-  $("#rGas").textContent=money(gas);$("#rNeta").textContent=money(gan-gas);$("#rTick").textContent=money(v.length?tot/v.length:0);
+  $("#rTot").textContent=money(tot);$("#rN").textContent=v.length;$("#rGas").textContent=money(gas);
   const P={},C={},D={},G={};
   v.forEach(x=>{x.items.forEach(i=>{const p=P[i.nombre]=P[i.nombre]||{n:0,m:0,g:0};p.n+=i.n;p.m+=i.n*i.precio;p.g+=i.n*(i.precio-i.costo);
       const c=C[i.cat||"Otros"]=C[i.cat||"Otros"]||{n:0,m:0};c.n+=i.n;c.m+=i.n*i.precio});
@@ -262,6 +262,9 @@ function iniciar(){
   store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});
 }
 pintaCats();
+// el logo lleva al inicio; al recargar se vuelve a la sección en la que estabas
+$(".logo-link").onclick=e=>{e.preventDefault();ir("vender");scrollTo({top:0})};
+try{const g=localStorage.getItem("seccion");if(g&&g!=="vender"&&document.querySelector("section#"+g))ir(g)}catch(e){}
 if(auth){
   $("#login").hidden=false;
   $("#loginForm").onsubmit=async e=>{e.preventDefault();$("#lError").textContent="";

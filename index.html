@@ -5,7 +5,7 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=6">
+<link rel="stylesheet" href="estilos.css?v=7">
 </head><body>
 
 <!-- Pantalla de acceso (solo aparece cuando Firebase está conectado) -->
@@ -21,7 +21,7 @@
 </div>
 
 <header>
-  <img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas">
+  <a href="#vender" class="logo-link" aria-label="Ir al inicio"><img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
   <div id="reloj"><span id="punto" class="mid"></span><b id="hora">--:--</b></div>
   <button id="menuBtn" aria-label="Abrir menú">☰<i id="bMenu" hidden></i></button>
 </header>
@@ -73,8 +73,7 @@
 
 <section id="resumen">
   <div class="chips row" id="rango"><button data-r="7" class="on">7 días</button><button data-r="30">30 días</button><button data-r="0">Todo</button></div>
-  <div class="kpis"><div><span id="rTot">$0</span><small>Vendido</small></div><div><span id="rN">0</span><small>Ventas</small></div><div><span id="rGan">$0</span><small>Ganancia bruta</small></div></div>
-  <div class="kpis"><div class="alt"><span id="rGas">$0</span><small>Gastos</small></div><div class="alt"><span id="rNeta">$0</span><small>Ganancia neta</small></div><div class="alt"><span id="rTick">$0</span><small>Ticket promedio</small></div></div>
+  <div class="kpis"><div><span id="rTot">$0</span><small>Vendido</small></div><div><span id="rN">0</span><small>Ventas</small></div><div><span id="rGas">$0</span><small>Gastos</small></div></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Ventas por día</h2><div id="grafico" class="grafico"></div></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Por producto</h2><table id="rProd"></table></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Por categoría</h2><table id="rCat"></table></div>
@@ -104,5 +103,5 @@
 
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body></html>
