@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=4";
+import { firebaseConfig as FIREBASE } from "./config.js?v=5";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -12,7 +12,7 @@ const EMO={"Papelería":"📓","Bazar y feria":"🧺","Estampados":"👕","Chapi
 const tieneStock=p=>p.stock!==null&&p.stock!==undefined&&p.stock!=="";
 let toastT;
 const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),mal?7000:1800)};
-const explica=e=>({"permission-denied":"Firebase no deja guardar: revisa las reglas de Firestore (permission-denied)","unavailable":"Sin conexión con Firebase (unavailable)","unauthenticated":"La sesión se cerró, vuelve a entrar","failed-precondition":"Falta crear la base de datos Firestore"}[e.code]||("Error de Firebase: "+(e.code||e.message)));
+const explica=e=>({"permission-denied":"Firebase no deja guardar: revisa las reglas de Firestore (permission-denied)","unavailable":"No se alcanza Firestore (unavailable). Menú ☰ → Probar conexión para ver la causa","unauthenticated":"La sesión se cerró, vuelve a entrar","failed-precondition":"Falta crear la base de datos Firestore"}[e.code]||("Error de Firebase: "+(e.code||e.message)));
 
 // // ---------- almacenamiento: Firebase o local ----------
 let store, auth = null, AU = null;
@@ -44,12 +44,28 @@ if (FIREBASE.apiKey) {
     save: (c, o) => { F.setDoc(F.doc(db, c, o.id), o, { merge: true }).catch(e => { console.error("save", c, e); toast(explica(e), true); }); return Promise.resolve(); },
     del: (c, id) => { F.deleteDoc(F.doc(db, c, id)).catch(e => { console.error("del", c, e); toast(explica(e), true); }); return Promise.resolve(); },
     prueba: async () => {
-      const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms))]);
-      const t0=Date.now();
-      try{await lim(F.getDocFromServer(F.doc(db,"diagnostico","ping")),12000)}
-      catch(e){return toast(e.code==="timeout"?"No se alcanza la base de datos (la lectura no responde). Revisa que Firestore esté creado en Firebase y que tu red/antivirus no bloquee Google":explica(e),true)}
-      try{await lim(F.setDoc(F.doc(db,"diagnostico","ping"),{t:t0,quien:auth.currentUser?.email||""}),12000);toast("✅ Conexión y permisos OK ("+(Date.now()-t0)+" ms)")}
-      catch(e){toast(e.code==="timeout"?"Lee bien, pero no confirma la escritura":explica(e),true)}
+      // 1) Diagnóstico directo contra Google (sin pasar por la librería): dice exactamente qué falta.
+      const id=FIREBASE.projectId, base="https://firestore.googleapis.com/v1/projects/"+id+"/databases/(default)/documents/diagnostico";
+      let msg="", ok=false;
+      try{
+        const r=await fetch(base+"?key="+FIREBASE.apiKey+"&pageSize=1");
+        let j={};try{j=await r.json()}catch(e){}
+        const st=j.error?.status||"", tx=(j.error?.message||"");
+        if(r.ok){ok=true;msg="✅ La base de datos Firestore existe y responde."}
+        else if(st==="PERMISSION_DENIED"&&/has not been used|is disabled|SERVICE_DISABLED/i.test(tx+JSON.stringify(j))) msg="❌ La API de Cloud Firestore está desactivada en el proyecto «"+id+"».\n\nActívala aquí y espera 1-2 minutos:\nhttps://console.developers.google.com/apis/api/firestore.googleapis.com/overview?project="+id;
+        else if(r.status===404||st==="NOT_FOUND"||/does not exist/i.test(tx)) msg="❌ No existe la base de datos Firestore en el proyecto «"+id+"».\n\nEn Firebase: Compilación → Firestore Database → Crear base de datos (debe llamarse (default); no es Realtime Database).";
+        else if(st==="PERMISSION_DENIED") {ok=true;msg="✅ La base existe y responde. Las reglas piden iniciar sesión (normal)."}
+        else if(r.status===400&&/API key/i.test(tx)) msg="❌ La apiKey de config.js no es válida: "+tx;
+        else msg="⚠️ Google respondió "+r.status+" "+st+": "+tx;
+      }catch(e){msg="❌ Este navegador/red no logra llegar a firestore.googleapis.com.\nProbables causas: wifi con filtro, antivirus, VPN, DNS bloqueando Google o modo ahorro de datos. Prueba con datos móviles u otro navegador."}
+      // 2) Escritura real con tu sesión
+      if(ok){
+        const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),12000))]);
+        try{await lim(F.setDoc(F.doc(db,"diagnostico","ping"),{t:Date.now(),quien:auth.currentUser?.email||""}));msg+="\n✅ Escribir con tu sesión: OK. Todo listo."}
+        catch(e){msg+="\n❌ Escribir con tu sesión falló: "+(e.code==="timeout"?"sin respuesta":explica(e))+(e.code==="permission-denied"?"\n\nPublica las reglas de Firestore (Firestore → Reglas) con:\nallow read, write: if request.auth != null;":"")}
+      }
+      modal("<h2>Estado de la conexión</h2><p class='diag'>"+esc(msg).replace(/(https:\/\/\S+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')+"</p><button class='btn g full' id='mNo'>Cerrar</button>");
+      $("#mNo").onclick=cerrar;
     }
   };
 } else {

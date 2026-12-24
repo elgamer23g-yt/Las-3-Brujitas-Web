@@ -123,3 +123,9 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
   #snack{left:220px}
   .kpis span{font-size:24px}
 }
+
+.dhead{display:flex;align-items:center;gap:12px;padding:6px 8px 12px}
+.dhead img{width:52px;height:52px;flex:none}
+.dhead .ntit{margin:0}
+.diag{white-space:pre-wrap;font-size:15px;line-height:1.5;margin:8px 0 14px}
+.diag a{color:var(--mor);font-weight:700;word-break:break-all}
