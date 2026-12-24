@@ -152,7 +152,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
   body>*:not(#cotiz){display:none!important}
   body{background:#fff}
   #cotiz{display:block!important;padding:0;color:#1F1830;font:14px/1.45 var(--fx)}
-  @page{margin:14mm}
+  @page{margin:0}
 }
 #cotiz .cz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #4A2C7A;padding-bottom:14px}
 #cotiz .cz-top img{width:230px}
@@ -167,7 +167,11 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 #cotiz .cz-not{margin-top:16px;padding:10px 12px;border-left:4px solid #F59A23;background:#FBF6EC}
 #cotiz .cz-pie{margin-top:30px;padding-top:10px;border-top:1px solid #E9E0CF;font-size:12px;color:#7A6F8C;text-align:center}
 
-#cotiz .cz-bar{display:block;margin:10px auto 0}
+/* franjas de colores de esquina a esquina (como el membrete del manual) */
+#cotiz .cz-band{display:block;width:100%;height:12mm}
+#cotiz .wz{width:100%;border-collapse:collapse}
+#cotiz .wz>thead>tr>td,#cotiz .wz>tbody>tr>td,#cotiz .wz>tfoot>tr>td{padding:0 14mm;border:0}
+#cotiz .wz .sp{height:9mm}
 
 /* ---------- más animaciones ---------- */
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
