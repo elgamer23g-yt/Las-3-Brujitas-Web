@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=12";
+import { firebaseConfig as FIREBASE } from "./config.js?v=13";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -287,13 +287,14 @@ $("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))r
 function armaDoc(){
   const {sub,d,tot}=totalesCot(),hoy=new Date(),val=new Date(Date.now()+(+$("#cVal").value||7)*864e5);
   if(!cotNum)cotNum=nuevoNum();const num=cotNum;
-  const contacto=[empresa.tel&&"Tel: "+empresa.tel,empresa.mail&&empresa.mail,empresa.ig,empresa.dir].filter(Boolean).map(esc).join(" · ");
+  const filas=[["Teléfono",empresa.tel],["Correo",empresa.mail],["Instagram / web",empresa.ig],["Dirección",empresa.dir]].filter(f=>f[1]);
+  const cajaEmp=filas.length?`<div class="cz-emp"><b>Contacto</b>${filas.map(f=>`<span>${f[0]}: ${esc(f[1])}</span>`).join("")}</div>`:"";
   $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${num}</p><p>Fecha: ${fecha(hoy)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
-    <p class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}</p>
+    <div class="cz-datos"><p class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}</p>${cajaEmp}</div>
     <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${cot.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
     <div class="cz-sum">${d?`<p>Subtotal: ${money(sub)}</p><p>Descuento: −${money(d)}</p>`:""}<p class="cz-total">TOTAL: ${money(tot)}</p></div>
     ${$("#cNot").value.trim()?`<p class="cz-not"><b>Notas:</b> ${esc($("#cNot").value.trim())}</p>`:""}
-    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>${contacto?contacto+"<br>":""}Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`;
+    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`;
   return {num,tot,val};
 }
 $("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {num}=armaDoc();

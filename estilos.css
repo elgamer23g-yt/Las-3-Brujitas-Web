@@ -211,3 +211,9 @@ header{animation:fundido .6s}
 .emp summary small{margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62vw}
 .emp summary::after{content:"Editar";font:700 13px var(--fx);color:var(--mor);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
 .emp[open] summary::after{content:"Cerrar"}
+
+/* recuadro de contacto de la empresa en la cotización */
+#cotiz .cz-datos{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:16px 0 18px}
+#cotiz .cz-datos .cz-cli{margin:0}
+#cotiz .cz-emp{display:flex;flex-direction:column;gap:1px;min-width:62mm;border:1px solid #E9E0CF;border-left:4px solid #F59A23;border-radius:4px;padding:7px 11px;font-size:12px;line-height:1.5;text-align:left}
+#cotiz .cz-emp b{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:#4A2C7A;margin-bottom:2px}
