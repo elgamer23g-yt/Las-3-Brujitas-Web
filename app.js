@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=7";
+import { firebaseConfig as FIREBASE } from "./config.js?v=8";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -163,19 +163,21 @@ $("#mas").onclick=()=>{
     <label>Forma de pago</label><select id="mPago"><option>Efectivo</option><option>Débito</option><option>Transferencia</option></select>
     <div id="mRec"><label>Paga con ($)</label><input id="mRecIn" type="number" inputmode="numeric" placeholder="Monto recibido"></div>
     <div class="big" id="mTot"></div><div class="vuelto" id="mVuelto"></div>
-    <div class="row" style="margin-top:12px"><button class="btn s" id="mNo" style="flex:1">Cancelar</button><button class="btn g" id="mOk" style="flex:2">Confirmar venta</button></div>`);
+    <div class="row" style="margin-top:12px"><button class="btn s" id="mNo" style="flex:1">Cancelar</button><button class="btn g" id="mOk" style="flex:2">Confirmar venta</button></div>
+    <button class="btn s full" id="mCot" style="margin-top:10px">Hacer una cotización con esto</button>`);
   const calc=()=>{const d=Math.min(+$("#mDes").value||0,sub),tot=sub-d,ef=$("#mPago").value==="Efectivo";
     $("#mRec").hidden=!ef;$("#mTot").textContent="Total "+money(tot);
     const r=+$("#mRecIn").value||0;$("#mVuelto").textContent=ef&&r?(r>=tot?"Vuelto: "+money(r-tot):"Faltan "+money(tot-r)):"";return d};
   ["#mDes","#mRecIn"].forEach(x=>$(x).oninput=calc);$("#mPago").onchange=calc;calc();
   $("#mNo").onclick=cerrar;
+  $("#mCot").onclick=()=>{cot=items.map(i=>({pid:i.pid,desc:i.nombre,n:i.n,precio:i.precio}));cerrar();pintaCot();ir("cotizar")};
   $("#mOk").onclick=async()=>{const d=calc(),pago=$("#mPago").value;cerrar();await registrar(items,pago,d)};
 };
 
 // ---------- hoy ----------
 function pintaHoy(){
   const hoy=ventas.filter(v=>dia(v.t)===dia(Date.now())),tot=hoy.reduce((s,v)=>s+v.total,0),meta=metaGet();
-  $("#hTot").textContent=money(tot);$("#hN").textContent=hoy.length;$("#hGan").textContent=money(hoy.reduce((s,v)=>s+v.total-v.costo,0));
+  $("#hTot").textContent=money(tot);$("#hN").textContent=hoy.length;
   $("#metaTxt").textContent=meta?`${money(tot)} de ${money(meta)}${tot>=meta?" 🎉":""}`:"Sin meta";
   $("#progBar").style.width=meta?Math.min(100,tot/meta*100)+"%":"0";
   const bajos=prods.filter(p=>tieneStock(p)&&p.stock<=3);
@@ -239,7 +241,7 @@ $("#csv").onclick=()=>{const L=[["fecha","hora","pago","producto","categoria","c
 // ---------- productos ----------
 $("#pcat").innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join("");
 function pintaProds(){
-  $("#pLista").innerHTML=prods.map(p=>`<div class="card item" style="border-left:8px solid ${CATS[p.cat]||CATS.Otros}"><div><b>${esc(p.nombre)}</b><br><small>${esc(p.cat||"Otros")} · Precio ${money(p.precio)} · Costo ${money(p.costo)}${tieneStock(p)?" · Stock "+p.stock:""}</small></div><div class="row"><button class="btn s" data-ed="${p.id}">Editar</button><button class="btn r" data-bp="${p.id}">✕</button></div></div>`).join("");
+  $("#pLista").innerHTML=prods.map(p=>`<div class="card item" style="border-left:8px solid ${CATS[p.cat]||CATS.Otros}"><div><b>${esc(p.nombre)}</b><br><small>${esc(p.cat||"Otros")} · Precio ${money(p.precio)} · Costo ${money(p.costo)}${tieneStock(p)?" · Stock "+p.stock:""}<br><b style="color:var(--ver)">${p.costo?`Ganancia ${money(p.precio-p.costo)} por unidad (${Math.round((p.precio-p.costo)/p.precio*100)}%)`:"Ganancia: falta ingresar el costo"}</b></small></div><div class="row"><button class="btn s" data-ed="${p.id}">Editar</button><button class="btn r" data-bp="${p.id}">✕</button></div></div>`).join("");
   $$("[data-bp]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar producto? Las ventas pasadas se mantienen."))store.del("productos",b.dataset.bp)});
   $$("[data-ed]").forEach(b=>b.onclick=()=>{const p=prods.find(x=>x.id===b.dataset.ed);editId=p.id;
     $("#pn").value=p.nombre;$("#pp").value=p.precio;$("#pc").value=p.costo||"";$("#ps").value=tieneStock(p)?p.stock:"";$("#pcat").value=p.cat||"Otros";
@@ -252,11 +254,49 @@ $("#pa").onclick=async()=>{const n=$("#pn").value.trim(),p=+$("#pp").value;if(!n
   await store.save("productos",{id:editId||uid(),nombre:n,precio:p,costo:+$("#pc").value||0,cat:$("#pcat").value,stock:s===""?null:+s});
   toast(editId?"Producto actualizado":"Producto agregado");limpiaForm()};
 
+// ---------- cotización ----------
+let cot=[];
+const lsG=k=>{try{return localStorage.getItem(k)||""}catch(e){return""}};
+const fecha=t=>t.toLocaleDateString("es-CL");
+function totalesCot(){const sub=cot.reduce((s,l)=>s+l.n*l.precio,0),d=Math.min(+$("#cDes").value||0,sub);return {sub,d,tot:sub-d}}
+function pintaCotSel(){$("#cSel").innerHTML=prods.map(p=>`<option value="${p.id}">${esc(p.nombre)} — ${money(p.precio)}</option>`).join("")||"<option value=''>Sin productos</option>"}
+function pintaCot(){
+  const {tot}=totalesCot();
+  $("#cLineas").innerHTML=cot.map((l,i)=>`<div class="card item"><div style="flex:1"><b>${esc(l.desc)}</b><div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" value="${l.n}" data-cn="${i}" style="max-width:80px;flex:none" aria-label="Cantidad"><span>×</span><input type="number" inputmode="numeric" value="${l.precio}" data-cp="${i}" style="max-width:120px;flex:none" aria-label="Precio unitario"></div></div><div style="text-align:right"><b>${money(l.n*l.precio)}</b><br><button class="btn r" data-cd="${i}" style="margin-top:6px">✕</button></div></div>`).join("")||"<p class='mut' style='text-align:center;padding:14px'>Agrega productos o ítems a medida para armar la cotización.</p>";
+  $("#cTot").textContent=money(tot);
+  $$("[data-cn]").forEach(x=>x.onchange=()=>{cot[+x.dataset.cn].n=Math.max(1,+x.value||1);pintaCot()});
+  $$("[data-cp]").forEach(x=>x.onchange=()=>{cot[+x.dataset.cp].precio=Math.max(0,+x.value||0);pintaCot()});
+  $$("[data-cd]").forEach(x=>x.onclick=()=>{cot.splice(+x.dataset.cd,1);pintaCot()});
+}
+$("#cDes").oninput=pintaCot;
+$("#cCon").value=lsG("cotContacto");$("#cCon").oninput=()=>{try{localStorage.setItem("cotContacto",$("#cCon").value)}catch(e){}};
+$("#cAddP").onclick=()=>{const p=prods.find(x=>x.id===$("#cSel").value);if(!p)return toast("Elige un producto",true);const n=Math.max(1,+$("#cQty").value||1);
+  const l=cot.find(x=>x.pid===p.id);if(l)l.n+=n;else cot.push({pid:p.id,desc:p.nombre,n,precio:p.precio});$("#cQty").value=1;pintaCot()};
+$("#cAddL").onclick=()=>{const d=$("#cDesc").value.trim(),pr=+$("#cLp").value;if(!d||!pr)return toast("Falta descripción o precio",true);
+  cot.push({desc:d,n:Math.max(1,+$("#cLn").value||1),precio:pr});$("#cDesc").value=$("#cLp").value="";$("#cLn").value=1;pintaCot()};
+$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];$("#cDes").value="";pintaCot()};
+function armaDoc(){
+  const {sub,d,tot}=totalesCot(),hoy=new Date(),val=new Date(Date.now()+(+$("#cVal").value||7)*864e5);
+  const num="COT-"+dia(hoy).replace(/-/g,"").slice(2)+"-"+String(hoy.getHours()).padStart(2,"0")+String(hoy.getMinutes()).padStart(2,"0");
+  $("#cotiz").innerHTML=`<div class="cz-top"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${num}</p><p>Fecha: ${fecha(hoy)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
+    <p class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}</p>
+    <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${cot.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
+    <div class="cz-sum">${d?`<p>Subtotal: ${money(sub)}</p><p>Descuento: −${money(d)}</p>`:""}<p class="cz-total">TOTAL: ${money(tot)}</p></div>
+    ${$("#cNot").value.trim()?`<p class="cz-not"><b>Notas:</b> ${esc($("#cNot").value.trim())}</p>`:""}
+    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas${$("#cCon").value.trim()?" · "+esc($("#cCon").value.trim()):""}<br>Los precios pueden variar pasada la fecha de validez.</p>`;
+  return {num,tot,val};
+}
+$("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);armaDoc();setTimeout(()=>print(),150)};
+$("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {tot,val}=armaDoc(),cli=$("#cCli").value.trim();
+  const txt=`*Cotización · Las Tres Brujitas*\n${cli?"Cliente: "+cli+"\n":""}\n`+cot.map(l=>`• ${l.n}× ${l.desc}: ${money(l.n*l.precio)}`).join("\n")+`\n\n*Total: ${money(tot)}*\nVálida hasta el ${fecha(val)}`+($("#cNot").value.trim()?"\n"+$("#cNot").value.trim():"");
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
+pintaCot();
+
 // ---------- inicio (con acceso si hay Firebase) ----------
 let iniciado=false;
 function iniciar(){
   if(iniciado)return;iniciado=true;
-  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy()});
+  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy();pintaCotSel()});
   store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen()});
   store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen()});
   store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});

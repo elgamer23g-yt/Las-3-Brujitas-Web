@@ -131,3 +131,38 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 .diag a{color:var(--mor);font-weight:700;word-break:break-all}
 
 .logo-link{display:block;margin-right:auto;line-height:0}.logo-link .logo{margin-right:0}
+
+.kpis.dos{grid-template-columns:1fr 1fr}
+.mut{color:var(--muted);font-size:13.5px}
+.ctot{margin-left:auto;font:700 16px var(--fx)}.ctot b{font:800 26px var(--ft);color:var(--mor);margin-left:6px}
+
+/* animación de entrada */
+#splash{position:fixed;inset:0;z-index:200;background:var(--fondo);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;transition:opacity .5s,visibility 0s .5s}
+#splash.out{opacity:0;visibility:hidden;pointer-events:none}
+#splash img{width:min(240px,60vw);animation:splashIn .9s cubic-bezier(.2,.8,.2,1) both}
+.splash-bar{width:120px;height:3px;background:var(--line);border-radius:9px;overflow:hidden}
+.splash-bar i{display:block;height:100%;width:40%;background:var(--nar);border-radius:9px;animation:barra 1s ease-in-out infinite}
+@keyframes splashIn{from{opacity:0;transform:translateY(18px) scale(.92)}to{opacity:1;transform:none}}
+@keyframes barra{from{transform:translateX(-110%)}to{transform:translateX(300%)}}
+@media (prefers-reduced-motion:reduce){#splash{display:none}}
+
+/* cotización imprimible */
+#cotiz{display:none}
+@media print{
+  body>*:not(#cotiz){display:none!important}
+  body{background:#fff}
+  #cotiz{display:block!important;padding:0;color:#1F1830;font:14px/1.45 var(--fx)}
+  @page{margin:14mm}
+}
+#cotiz .cz-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #4A2C7A;padding-bottom:14px}
+#cotiz .cz-top img{width:230px}
+#cotiz .cz-num{text-align:right}#cotiz .cz-num h1{font-size:26px;color:#4A2C7A;margin:0 0 4px}#cotiz .cz-num p{margin:0;font-size:13px}
+#cotiz .cz-cli{margin:16px 0 10px;font-size:15px}
+#cotiz .cz-t{width:100%;border-collapse:collapse;margin-top:6px}
+#cotiz .cz-t th{background:#4A2C7A;color:#fff;padding:8px;font-size:13px;text-align:left}
+#cotiz .cz-t td{padding:8px;border-bottom:1px solid #E9E0CF}
+#cotiz .n{text-align:right!important}
+#cotiz .cz-sum{margin-top:12px;text-align:right}#cotiz .cz-sum p{margin:2px 0}
+#cotiz .cz-total{font:800 22px var(--ft);color:#4A2C7A}
+#cotiz .cz-not{margin-top:16px;padding:10px 12px;border-left:4px solid #F59A23;background:#FBF6EC}
+#cotiz .cz-pie{margin-top:30px;padding-top:10px;border-top:1px solid #E9E0CF;font-size:12px;color:#7A6F8C;text-align:center}

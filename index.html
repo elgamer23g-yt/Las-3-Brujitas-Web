@@ -5,8 +5,10 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=7">
+<link rel="stylesheet" href="estilos.css?v=8">
 </head><body>
+<div id="splash"><img src="assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div class="splash-bar"><i></i></div></div>
+<script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("out")},1500)</script>
 
 <!-- Pantalla de acceso (solo aparece cuando Firebase está conectado) -->
 <div id="login" hidden>
@@ -31,6 +33,7 @@
   <button data-t="vender" class="on">Vender</button>
   <button data-t="hoy">Hoy</button>
   <button data-t="pedidos">Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="cotizar">Cotización</button>
   <button data-t="gastos">Gastos</button>
   <button data-t="resumen">Resumen</button>
   <button data-t="productos">Productos</button>
@@ -47,7 +50,7 @@
 </section>
 
 <section id="hoy">
-  <div class="kpis"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div><div><span id="hGan">$0</span><small>Ganancia</small></div></div>
+  <div class="kpis dos"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div></div>
   <div class="card"><div class="row" style="justify-content:space-between"><b>Meta del día</b><span id="metaTxt"></span></div>
     <div class="prog"><div id="progBar"></div></div>
     <div class="row" style="margin-top:10px"><input id="metaIn" type="number" inputmode="numeric" placeholder="Meta en $"><button class="btn s" id="metaOk">Guardar meta</button></div></div>
@@ -62,6 +65,20 @@
     <div class="row" style="margin-top:8px"><input id="qTot" type="number" inputmode="numeric" placeholder="Total $"><input id="qAbo" type="number" inputmode="numeric" placeholder="Abono $"><input id="qFec" type="date" title="Fecha de entrega"></div>
     <button class="btn g full" style="margin-top:10px" id="qAdd">Guardar pedido</button></div>
   <div id="qLista"></div>
+</section>
+
+<section id="cotizar">
+  <div class="card"><h2 class="tit" style="margin-top:0">Datos de la cotización</h2>
+    <div class="row"><input id="cCli" placeholder="Cliente (opcional)"><input id="cVal" type="number" inputmode="numeric" value="7" title="Días de validez" style="max-width:110px"><small class="mut">días de validez</small></div>
+    <div class="row" style="margin-top:8px"><input id="cNot" placeholder="Notas (ej: abono 50% para iniciar, entrega en 5 días)"></div>
+    <div class="row" style="margin-top:8px"><input id="cCon" placeholder="Tu contacto en la cotización (teléfono / Instagram)"></div></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Agregar ítems</h2>
+    <div class="row"><select id="cSel"></select><input id="cQty" type="number" inputmode="numeric" value="1" style="max-width:80px"><button class="btn g" id="cAddP">Agregar</button></div>
+    <p class="mut" style="margin:12px 0 6px">O un ítem a medida (chapitas o estampados personalizados):</p>
+    <div class="row"><input id="cDesc" placeholder="Descripción"><input id="cLn" type="number" inputmode="numeric" value="1" style="max-width:80px"><input id="cLp" type="number" inputmode="numeric" placeholder="Precio c/u" style="max-width:130px"><button class="btn g" id="cAddL">Agregar</button></div></div>
+  <div id="cLineas"></div>
+  <div class="card"><div class="row"><input id="cDes" type="number" inputmode="numeric" placeholder="Descuento $ (opcional)"><div class="ctot">Total <b id="cTot">$0</b></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn g" id="cPrint" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="cWsp" style="flex:1">WhatsApp</button><button class="btn s" id="cLimpia">Vaciar</button></div></div>
 </section>
 
 <section id="gastos">
@@ -103,5 +120,6 @@
 
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
-<script type="module" src="app.js?v=7"></script>
+<div id="cotiz"></div>
+<script type="module" src="app.js?v=8"></script>
 </body></html>
