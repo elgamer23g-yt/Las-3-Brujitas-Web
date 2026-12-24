@@ -166,3 +166,36 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 #cotiz .cz-total{font:800 22px var(--ft);color:#4A2C7A}
 #cotiz .cz-not{margin-top:16px;padding:10px 12px;border-left:4px solid #F59A23;background:#FBF6EC}
 #cotiz .cz-pie{margin-top:30px;padding-top:10px;border-top:1px solid #E9E0CF;font-size:12px;color:#7A6F8C;text-align:center}
+
+#cotiz .cz-bar{display:block;margin:10px auto 0}
+
+/* ---------- más animaciones ---------- */
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes sube{from{transform:translateY(100%)}to{transform:none}}
+@keyframes fundido{from{opacity:0}to{opacity:1}}
+@keyframes entra{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes crece{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes late{0%,100%{opacity:1}50%{opacity:.35}}
+section.on{animation:none}
+section.on>*{animation:up .45s cubic-bezier(.2,.7,.2,1) both}
+section.on>*:nth-child(2){animation-delay:.05s}section.on>*:nth-child(3){animation-delay:.1s}section.on>*:nth-child(4){animation-delay:.15s}
+section.on>*:nth-child(5){animation-delay:.2s}section.on>*:nth-child(6){animation-delay:.25s}section.on>*:nth-child(n+7){animation-delay:.3s}
+.kpis div{animation:up .5s cubic-bezier(.2,.7,.2,1) both}.kpis div:nth-child(2){animation-delay:.08s}.kpis div:nth-child(3){animation-delay:.16s}
+.prod b{animation:pop .3s}
+.prod,.btn,.chips button,#nav button[data-t]{transition:transform .12s,background .15s,border-color .15s,opacity .15s,filter .15s}
+.prod:active,.btn:active,.chips button:active{transform:scale(.96)}
+@media(hover:hover){.prod:hover{border-color:var(--lav);transform:translateY(-2px)}.btn:hover{filter:brightness(1.07)}.chips button:hover{border-color:var(--mor)}}
+.bar{animation:sube .28s cubic-bezier(.2,.8,.2,1)}
+.sheet{animation:sube .3s cubic-bezier(.2,.8,.2,1)}#modal{animation:fundido .2s}
+#snack{animation:up .3s both}
+#toast{transform:translate(-50%,-14px)}#toast.on{transform:translate(-50%,0)}
+#nav.on button[data-t]{animation:entra .35s both}
+#nav.on button:nth-of-type(2){animation-delay:.04s}#nav.on button:nth-of-type(3){animation-delay:.08s}#nav.on button:nth-of-type(4){animation-delay:.12s}
+#nav.on button:nth-of-type(5){animation-delay:.16s}#nav.on button:nth-of-type(6){animation-delay:.2s}#nav.on button:nth-of-type(7){animation-delay:.24s}
+.logo-link .logo{transition:transform .25s}.logo-link:hover .logo{transform:rotate(-2deg) scale(1.04)}.logo-link:active .logo{transform:scale(.96)}
+#punto.mid{animation:late 1s infinite}
+.grafico i{transform-origin:bottom;animation:crece .7s cubic-bezier(.2,.8,.2,1) both}
+.grafico div:nth-child(2n) i{animation-delay:.05s}.grafico div:nth-child(3n) i{animation-delay:.1s}
+header{animation:fundido .6s}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

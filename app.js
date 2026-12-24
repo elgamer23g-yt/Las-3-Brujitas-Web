@@ -1,5 +1,5 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=8";
+import { firebaseConfig as FIREBASE } from "./config.js?v=9";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -10,6 +10,11 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const CATS={"Papelería":"#8B6BC7","Bazar y feria":"#F59A23","Estampados":"#3E9B6E","Chapitas":"#E8588F","Otros":"#B9AEC9"};
 const EMO={"Papelería":"📓","Bazar y feria":"🧺","Estampados":"👕","Chapitas":"🏷️","Otros":"✨"};
 const tieneStock=p=>p.stock!==null&&p.stock!==undefined&&p.stock!=="";
+// números que "suben" hasta su valor (animación liviana)
+const numTo=(sel,val,fmt=money)=>{const el=$(sel);if(el===nul)return;const from=+el.dataset.v||0;el.dataset.v=val;
+  if(from===val||matchMedia("(prefers-reduced-motion:reduce)").matches){el.textContent=fmt(val);return}
+  const t0=performance.now();cancelAnimationFrame(el._r);
+  const paso=t=>{const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(val-from)*e);if(k<1)el._r=requestAnimationFrame(paso)};el._r=requestAnimationFrame(paso)};
 let toastT;
 const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),mal?7000:1800)};
 const explica=e=>({"permission-denied":"Firebase no deja guardar: revisa las reglas de Firestore (permission-denied)","unavailable":"No se alcanza Firestore (unavailable). Menú ☰ → Probar conexión para ver la causa","unauthenticated":"La sesión se cerró, vuelve a entrar","failed-precondition":"Falta crear la base de datos Firestore"}[e.code]||("Error de Firebase: "+(e.code||e.message)));
@@ -131,7 +136,7 @@ function pintaBotones(){
 const subtotal=()=>Object.entries(cart).reduce((s,[i,n])=>s+n*(prods.find(p=>p.id===i)?.precio||0),0);
 function barra(){
   const hay=Object.keys(cart).length>0;
-  $("#tot").textContent=money(subtotal());
+  numTo("#tot",subtotal());
   $("#lineas").textContent=Object.entries(cart).map(([i,n])=>n+"× "+(prods.find(p=>p.id===i)?.nombre||"")).join(" · ");
   $("#bar").hidden=!(hay&&$("#vender").classList.contains("on"));
 }
@@ -170,14 +175,14 @@ $("#mas").onclick=()=>{
     const r=+$("#mRecIn").value||0;$("#mVuelto").textContent=ef&&r?(r>=tot?"Vuelto: "+money(r-tot):"Faltan "+money(tot-r)):"";return d};
   ["#mDes","#mRecIn"].forEach(x=>$(x).oninput=calc);$("#mPago").onchange=calc;calc();
   $("#mNo").onclick=cerrar;
-  $("#mCot").onclick=()=>{cot=items.map(i=>({pid:i.pid,desc:i.nombre,n:i.n,precio:i.precio}));cerrar();pintaCot();ir("cotizar")};
+  $("#mCot").onclick=()=>{cot=items.map(i=>({pid:i.pid,desc:i.nombre,n:i.n,precio:i.precio}));cotNum=null;cerrar();pintaCot();ir("cotizar")};
   $("#mOk").onclick=async()=>{const d=calc(),pago=$("#mPago").value;cerrar();await registrar(items,pago,d)};
 };
 
 // ---------- hoy ----------
 function pintaHoy(){
   const hoy=ventas.filter(v=>dia(v.t)===dia(Date.now())),tot=hoy.reduce((s,v)=>s+v.total,0),meta=metaGet();
-  $("#hTot").textContent=money(tot);$("#hN").textContent=hoy.length;
+  numTo("#hTot",tot);numTo("#hGan",hoy.reduce((s,v)=>s+v.total-v.costo,0));$("#hN").textContent=hoy.length;
   $("#metaTxt").textContent=meta?`${money(tot)} de ${money(meta)}${tot>=meta?" 🎉":""}`:"Sin meta";
   $("#progBar").style.width=meta?Math.min(100,tot/meta*100)+"%":"0";
   const bajos=prods.filter(p=>tieneStock(p)&&p.stock<=3);
@@ -220,7 +225,7 @@ function tabla(id,cab,filas){$(id).innerHTML=`<tr>${cab.map((c,i)=>`<th class="$
 function pintaResumen(){
   const v=ventas.filter(x=>x.t>=desde()),g=gastos.filter(x=>x.t>=desde());
   const tot=v.reduce((s,x)=>s+x.total,0),gan=v.reduce((s,x)=>s+x.total-x.costo,0),gas=g.reduce((s,x)=>s+x.monto,0);
-  $("#rTot").textContent=money(tot);$("#rN").textContent=v.length;$("#rGas").textContent=money(gas);
+  numTo("#rTot",tot);$("#rN").textContent=v.length;numTo("#rGas",gas);
   const P={},C={},D={},G={};
   v.forEach(x=>{x.items.forEach(i=>{const p=P[i.nombre]=P[i.nombre]||{n:0,m:0,g:0};p.n+=i.n;p.m+=i.n*i.precio;p.g+=i.n*(i.precio-i.costo);
       const c=C[i.cat||"Otros"]=C[i.cat||"Otros"]||{n:0,m:0};c.n+=i.n;c.m+=i.n*i.precio});
@@ -263,32 +268,41 @@ function pintaCotSel(){$("#cSel").innerHTML=prods.map(p=>`<option value="${p.id}
 function pintaCot(){
   const {tot}=totalesCot();
   $("#cLineas").innerHTML=cot.map((l,i)=>`<div class="card item"><div style="flex:1"><b>${esc(l.desc)}</b><div class="row" style="margin-top:6px"><input type="number" inputmode="numeric" value="${l.n}" data-cn="${i}" style="max-width:80px;flex:none" aria-label="Cantidad"><span>×</span><input type="number" inputmode="numeric" value="${l.precio}" data-cp="${i}" style="max-width:120px;flex:none" aria-label="Precio unitario"></div></div><div style="text-align:right"><b>${money(l.n*l.precio)}</b><br><button class="btn r" data-cd="${i}" style="margin-top:6px">✕</button></div></div>`).join("")||"<p class='mut' style='text-align:center;padding:14px'>Agrega productos o ítems a medida para armar la cotización.</p>";
-  $("#cTot").textContent=money(tot);
+  numTo("#cTot",tot);
   $$("[data-cn]").forEach(x=>x.onchange=()=>{cot[+x.dataset.cn].n=Math.max(1,+x.value||1);pintaCot()});
   $$("[data-cp]").forEach(x=>x.onchange=()=>{cot[+x.dataset.cp].precio=Math.max(0,+x.value||0);pintaCot()});
   $$("[data-cd]").forEach(x=>x.onclick=()=>{cot.splice(+x.dataset.cd,1);pintaCot()});
 }
 $("#cDes").oninput=pintaCot;
-$("#cCon").value=lsG("cotContacto");$("#cCon").oninput=()=>{try{localStorage.setItem("cotContacto",$("#cCon").value)}catch(e){}};
+let empresa={};
+const camposE={tel:"#eTel",mail:"#eMail",ig:"#eIg",dir:"#eDir"};
+let eT;Object.values(camposE).forEach(q=>$(q).oninput=()=>{clearTimeout(eT);eT=setTimeout(()=>{const o={id:"empresa"};for(const k in camposE)o[k]=$(camposE[k]).value.trim();store.save("ajustes",o)},700)});
+let cotNum=null;
+const nuevoNum=()=>{const y=new Date().getFullYear();let n=(+lsG("cotSeq"+y)||0)+1;try{localStorage.setItem("cotSeq"+y,n)}catch(e){}return y+"-"+String(n).padStart(3,"0")};
 $("#cAddP").onclick=()=>{const p=prods.find(x=>x.id===$("#cSel").value);if(!p)return toast("Elige un producto",true);const n=Math.max(1,+$("#cQty").value||1);
   const l=cot.find(x=>x.pid===p.id);if(l)l.n+=n;else cot.push({pid:p.id,desc:p.nombre,n,precio:p.precio});$("#cQty").value=1;pintaCot()};
 $("#cAddL").onclick=()=>{const d=$("#cDesc").value.trim(),pr=+$("#cLp").value;if(!d||!pr)return toast("Falta descripción o precio",true);
   cot.push({desc:d,n:Math.max(1,+$("#cLn").value||1),precio:pr});$("#cDesc").value=$("#cLp").value="";$("#cLn").value=1;pintaCot()};
-$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];$("#cDes").value="";pintaCot()};
+$("#cLimpia").onclick=()=>{if(cot.length&&!confirm("¿Vaciar la cotización?"))return;cot=[];cotNum=null;$("#cDes").value="";pintaCot()};
 function armaDoc(){
   const {sub,d,tot}=totalesCot(),hoy=new Date(),val=new Date(Date.now()+(+$("#cVal").value||7)*864e5);
-  const num="COT-"+dia(hoy).replace(/-/g,"").slice(2)+"-"+String(hoy.getHours()).padStart(2,"0")+String(hoy.getMinutes()).padStart(2,"0");
+  if(!cotNum)cotNum=nuevoNum();const num=cotNum;
+  const contacto=[empresa.tel&&"Tel: "+empresa.tel,empresa.mail&&empresa.mail,empresa.ig,empresa.dir].filter(Boolean).map(esc).join(" · ");
   $("#cotiz").innerHTML=`<div class="cz-top"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${num}</p><p>Fecha: ${fecha(hoy)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
     <p class="cz-cli"><b>Cliente:</b> ${esc($("#cCli").value.trim()||"—")}</p>
     <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${cot.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
     <div class="cz-sum">${d?`<p>Subtotal: ${money(sub)}</p><p>Descuento: −${money(d)}</p>`:""}<p class="cz-total">TOTAL: ${money(tot)}</p></div>
     ${$("#cNot").value.trim()?`<p class="cz-not"><b>Notas:</b> ${esc($("#cNot").value.trim())}</p>`:""}
-    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas${$("#cCon").value.trim()?" · "+esc($("#cCon").value.trim()):""}<br>Los precios pueden variar pasada la fecha de validez.</p>`;
+    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>${contacto?contacto+"<br>":""}Los precios pueden variar pasada la fecha de validez.</p>
+    <svg class="cz-bar" viewBox="0 0 53 16" width="53" height="16" aria-hidden="true"><rect x="0" width="5" height="16" fill="#4A2C7A"/><rect x="8" width="5" height="16" fill="#F59A23"/><rect x="16" width="5" height="16" fill="#FFF3DD" stroke="#E9E0CF" stroke-width=".6"/><rect x="24" width="5" height="16" fill="#8B6BC7"/><rect x="32" width="5" height="16" fill="#3E9B6E"/><rect x="40" width="5" height="16" fill="#E8588F"/><rect x="48" width="5" height="16" fill="#1F1830"/></svg>`;
   return {num,tot,val};
 }
-$("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);armaDoc();setTimeout(()=>print(),150)};
+$("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {num}=armaDoc();
+  const cli=$("#cCli").value.trim(),t0=document.title;
+  document.title=("Cotización "+num+(cli?" - "+cli:"")).replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
+  addEventListener("afterprint",()=>{document.title=t0},{once:true});setTimeout(()=>print(),150)};
 $("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const {tot,val}=armaDoc(),cli=$("#cCli").value.trim();
-  const txt=`*Cotización · Las Tres Brujitas*\n${cli?"Cliente: "+cli+"\n":""}\n`+cot.map(l=>`• ${l.n}× ${l.desc}: ${money(l.n*l.precio)}`).join("\n")+`\n\n*Total: ${money(tot)}*\nVálida hasta el ${fecha(val)}`+($("#cNot").value.trim()?"\n"+$("#cNot").value.trim():"");
+  const txt=`*Cotización ${cotNum} · Las Tres Brujitas*\n${cli?"Cliente: "+cli+"\n":""}\n`+cot.map(l=>`• ${l.n}× ${l.desc}: ${money(l.n*l.precio)}`).join("\n")+`\n\n*Total: ${money(tot)}*\nVálida hasta el ${fecha(val)}`+($("#cNot").value.trim()?"\n"+$("#cNot").value.trim():"");
   window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")};
 pintaCot();
 
@@ -300,6 +314,7 @@ function iniciar(){
   store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen()});
   store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen()});
   store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});
+  store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}});
 }
 pintaCats();
 // el logo lleva al inicio; al recargar se vuelve a la sección en la que estabas
