@@ -5,7 +5,7 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=18">
+<link rel="stylesheet" href="estilos.css?v=19">
 </head><body>
 <div id="splash"><img src="assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div class="splash-bar"><i></i></div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("out")},1500)</script>
@@ -33,10 +33,17 @@
   <button data-t="vender" class="on">Vender</button>
   <button data-t="hoy">Hoy</button>
   <button data-t="pedidos">Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="caja">Cierre de caja</button>
+  <p class="ngrp">Documentos</p>
   <button data-t="cotizar">Cotización</button>
-  <button data-t="gastos">Gastos</button>
-  <button data-t="resumen">Resumen</button>
-  <button data-t="productos">Productos</button>
+  <button data-t="documentos" class="solo-d">Contratos y recibos</button>
+  <button data-t="clientes">Clientes</button>
+  <p class="ngrp solo-d">Negocio</p>
+  <button data-t="compras" class="solo-d">Compras e inventario</button>
+  <button data-t="gastos" class="solo-d">Gastos</button>
+  <button data-t="resumen" class="solo-d">Resumen</button>
+  <button data-t="productos" class="solo-d">Productos</button>
+  <button data-t="ajustes" class="solo-d">Ajustes y respaldo</button>
   <div class="dfoot"><span id="estado">…</span><button id="probar" class="btn s mini">Probar conexión</button><button id="salir" class="btn s mini" hidden>Cerrar sesión</button></div>
 </nav>
 
@@ -50,7 +57,7 @@
 </section>
 
 <section id="hoy">
-  <div class="kpis"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div><div><span id="hGan">$0</span><small>Ganancia</small></div></div>
+  <div class="kpis"><div><span id="hTot">$0</span><small>Vendido hoy</small></div><div><span id="hN">0</span><small>Ventas</small></div><div class="solo-d"><span id="hGan">$0</span><small>Ganancia</small></div></div>
   <div class="card"><div class="row" style="justify-content:space-between"><b>Meta del día</b><span id="metaTxt"></span></div>
     <div class="prog"><div id="progBar"></div></div>
     <div class="row" style="margin-top:10px"><input id="metaIn" type="number" inputmode="numeric" placeholder="Meta en $"><button class="btn s" id="metaOk">Guardar meta</button></div></div>
@@ -124,6 +131,92 @@
     <div class="row" style="margin-top:10px"><button class="btn g" id="pa" style="flex:1">Agregar</button><button class="btn s" id="pcancel" hidden>Cancelar</button></div></div>
   <div id="pLista"></div>
 </section>
+
+<section id="clientes">
+  <p class="mut" style="margin:12px 0 0">Tu libreta de clientes. Se completa sola cuando guardas una cotización, y sus datos se rellenan al escribir el nombre.</p>
+  <div class="card"><h2 class="tit" style="margin-top:0" id="clTit">Nuevo</h2>
+      <div class="row"><input id="clN" placeholder="Nombre o empresa" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:8px"><input id="clR" placeholder="RUT"><input id="clT" type="tel" placeholder="Teléfono"></div>
+      <div class="row" style="margin-top:8px"><input id="clM" type="email" placeholder="Correo"><input id="clD" placeholder="Dirección"></div>
+      <div class="row" style="margin-top:8px"><input id="clO" placeholder="Nota" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:10px"><button class="btn g" id="clOk" style="flex:1">Guardar</button><button class="btn s" id="clCancel" hidden>Cancelar</button></div></div>
+    <input id="clBusca" type="search" placeholder="Buscar…" class="full"><div id="clLista"></div>
+</section>
+
+<section id="compras">
+  <div class="chips row sub"><button data-s="nueva" class="on">Nueva orden</button><button data-s="reg">Órdenes</button><button data-s="prov">Proveedores</button><button data-s="rep">Por reponer</button></div>
+  <div data-p="nueva">
+    <p class="alerta" id="oEdit" hidden></p>
+    <div class="card"><h2 class="tit" style="margin-top:0">Orden de compra</h2>
+      <div class="row"><input id="oProv" placeholder="Proveedor" style="flex:1 1 100%" autocomplete="off"></div>
+      <div class="row" style="margin-top:8px"><input id="oEnt" type="date" title="Entrega esperada" style="flex:none"><span class="mut">entrega esperada</span></div>
+      <div class="row" style="margin-top:8px"><input id="oNot" placeholder="Notas (ej: retiro en bodega)" style="flex:1 1 100%"></div></div>
+    <div class="card"><h2 class="tit" style="margin-top:0">Agregar ítems</h2>
+      <div class="row"><select id="oSel" style="flex:1 1 100%"></select></div>
+      <div class="row" style="margin-top:8px"><input id="oQty" type="number" inputmode="numeric" value="1" style="flex:none;width:86px"><span class="mut">unidades (al costo)</span><button class="btn g" id="oAddP" style="margin-left:auto">Agregar</button></div>
+      <p class="mut" style="margin:12px 0 6px">O un ítem que no está en tus productos:</p>
+      <div class="row"><input id="oDesc" placeholder="Descripción" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:8px"><input id="oLn" type="number" inputmode="numeric" value="1" style="flex:none;width:86px" aria-label="Cantidad"><input id="oLp" type="number" inputmode="numeric" placeholder="Costo c/u" style="flex:1"><button class="btn g" id="oAddL">Agregar</button></div></div>
+    <div id="oLineas"></div>
+    <div class="card"><div class="ctot">Total <b id="oTot">$0</b></div>
+      <div class="row" style="margin-top:12px"><button class="btn g" id="oPrint" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="oGuarda">Guardar</button><button class="btn s" id="oVacia">Vaciar</button></div></div>
+  </div>
+  <div data-p="reg" hidden>
+    <div class="kpis dos"><div><span id="oKpend">$0</span><small>Por recibir (pedidas)</small></div><div><span id="oKn">—</span><small>Al marcar «Recibida» se suma el stock</small></div></div>
+    <div class="chips row" id="oFiltro"><button data-of="Todas" class="on">Todas</button><button data-of="Pedida">Pedidas</button><button data-of="Recibida">Recibidas</button><button data-of="Cancelada">Canceladas</button></div>
+    <div id="oLista"></div>
+  </div>
+  <div data-p="prov" hidden><div class="card"><h2 class="tit" style="margin-top:0" id="pvTit">Nuevo</h2>
+      <div class="row"><input id="pvN" placeholder="Nombre o empresa" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:8px"><input id="pvR" placeholder="RUT"><input id="pvT" type="tel" placeholder="Teléfono"></div>
+      <div class="row" style="margin-top:8px"><input id="pvM" type="email" placeholder="Correo"><input id="pvD" placeholder="Dirección"></div>
+      <div class="row" style="margin-top:8px"><input id="pvO" placeholder="Contacto o nota" style="flex:1 1 100%"></div>
+      <div class="row" style="margin-top:10px"><button class="btn g" id="pvOk" style="flex:1">Guardar</button><button class="btn s" id="pvCancel" hidden>Cancelar</button></div></div>
+    <input id="pvBusca" type="search" placeholder="Buscar…" class="full"><div id="pvLista"></div></div>
+  <div data-p="rep" hidden>
+    <div class="kpis dos"><div><span id="rVc">$0</span><small>Inventario a costo</small></div><div><span id="rVp">$0</span><small>Inventario a precio de venta</small></div></div>
+    <div class="card"><div class="row"><span>Avisar cuando queden</span><input id="rUmb" type="number" inputmode="numeric" style="max-width:76px;flex:none"><span>o menos · <b id="rN">0</b> producto(s)</span></div></div>
+    <div id="rLista"></div>
+    <button class="btn g full" id="rCrea" hidden>Crear orden de compra con los marcados</button>
+    <p class="mut" style="margin-top:10px">Solo cuentan los productos con stock anotado.</p>
+  </div>
+</section>
+
+<section id="documentos">
+  <div class="chips row sub"><button data-s="nuevo" class="on">Nuevo</button><button data-s="reg">Guardados</button></div>
+  <div data-p="nuevo">
+    <p class="alerta" id="dEdit" hidden></p>
+    <p class="mut" style="margin:10px 0">Son borradores tipo. En contratos de montos altos o arriendos largos conviene que un abogado los revise antes de firmar.</p>
+    <div class="card"><select id="dTipo" class="full"></select><div id="dCampos" class="campos"></div>
+      <div class="row" style="margin-top:14px"><button class="btn g" id="dPdf" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="dGuarda">Guardar</button><button class="btn s" id="dVacia">Limpiar</button></div></div>
+  </div>
+  <div data-p="reg" hidden><div id="dLista"></div></div>
+</section>
+
+<section id="caja">
+  <div class="kpis"><div><span id="cjEf">$0</span><small>Efectivo hoy</small></div><div><span id="cjDe">$0</span><small>Débito hoy</small></div><div><span id="cjTr">$0</span><small>Transferencia hoy</small></div></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Cierre de caja de hoy</h2>
+    <div class="campos"><label class="mut">Efectivo con el que empezaste (fondo para vuelto)</label><input id="cjFondo" type="number" inputmode="numeric" placeholder="$0">
+    <label class="mut">Gastos pagados en efectivo hoy (quita los que pagaste por transferencia)</label><input id="cjGas" type="number" inputmode="numeric" placeholder="$0"></div>
+    <div class="row" style="justify-content:space-between;margin:14px 0 4px"><span>Efectivo que debería haber</span><b id="cjEsp">$0</b></div>
+    <div class="campos"><label class="mut">Efectivo que contaste</label><input id="cjCont" type="number" inputmode="numeric" placeholder="$0">
+    <input id="cjNota" placeholder="Nota (opcional)"></div>
+    <div class="row" style="justify-content:space-between;margin:12px 0"><span>Diferencia</span><b id="cjDif" class="difc">—</b></div>
+    <button class="btn g full" id="cjOk">Cerrar caja</button></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Últimos cierres</h2><table id="cjTab"><thead><tr><th>Día</th><th class="n">Esperado</th><th class="n">Contado</th><th class="n">Dif.</th></tr></thead><tbody id="cjHist"></tbody></table></div>
+</section>
+
+<section id="ajustes">
+  <div class="card"><h2 class="tit" style="margin-top:0">Usuarios y permisos</h2>
+    <p class="mut" id="rolTxt" style="margin:0 0 8px"></p>
+    <p class="mut" style="margin:0 0 10px">Crea las cuentas en Firebase (Authentication) y aquí define qué puede hacer cada una. Quien no esté en la lista tiene acceso completo.</p>
+    <div class="row"><input id="uMail" type="email" placeholder="correo@ejemplo.cl" style="flex:1 1 100%"></div>
+    <div class="row" style="margin-top:8px"><select id="uRol"><option value="vendedor">Vendedor (vende, cotiza, caja)</option><option value="dueno">Dueña (todo)</option></select><button class="btn g" id="uAdd">Guardar</button></div></div>
+  <div id="uLista"></div>
+  <div class="card"><h2 class="tit" style="margin-top:0">Respaldo</h2>
+    <p class="mut" style="margin:0 0 10px">Descarga todos tus datos (ventas, productos, cotizaciones, clientes…) para guardarlos o enviarlos al contador.</p>
+    <div class="row"><button class="btn g" id="bkXlsx" style="flex:1">Descargar Excel</button><button class="btn s" id="bkJson">Respaldo JSON</button></div></div>
+</section>
 </main>
 
 <div class="bar" id="bar" hidden>
@@ -139,6 +232,7 @@
 
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
+<datalist id="dlCli"></datalist><datalist id="dlProv"></datalist>
 <div id="cotiz"></div>
-<script type="module" src="app.js?v=18"></script>
+<script type="module" src="app.js?v=19"></script>
 </body></html>

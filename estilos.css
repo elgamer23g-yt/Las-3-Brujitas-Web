@@ -241,3 +241,22 @@ header{animation:fundido .6s}
 #cotiz .cz-partes{display:flex;justify-content:space-between;gap:8mm;margin:18px 0 20px}
 #cotiz .cz-partes .cz-cliente{margin:0;flex:1;max-width:48%}
 #cotiz .cz-yo{padding:0 4mm 0 0;border-left:0;border-right:3px solid #4A2C7A;text-align:right}
+
+/* menú agrupado, roles y módulos nuevos */
+#nav{overflow-y:auto}
+.ngrp{margin:12px 14px 2px;font:800 10.5px var(--fx);letter-spacing:1.6px;text-transform:uppercase;color:var(--muted)}
+body.v .solo-d{display:none!important}
+body.v #hoy .kpis{grid-template-columns:1fr 1fr}
+.campos{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.campos label{margin-top:6px}
+textarea{font:500 16px var(--fx);padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;width:100%;color:var(--noche);resize:vertical}
+textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
+.mas{color:var(--ver)}.menos{color:var(--ros)}.difc{font:800 20px var(--ft)}
+#cjTab{width:100%;border-collapse:collapse}#cjTab th,#cjTab td{padding:7px 4px;text-align:left;border-bottom:1px solid var(--line)}#cjTab .n{text-align:right}
+.sub{margin-top:12px}
+#cotiz .cz-txt p{margin:0 0 9px;font-size:12.5px;line-height:1.55;text-align:justify}
+#cotiz .cz-monto{font:800 26px var(--ft)!important;color:#4A2C7A;text-align:left!important}
+#cotiz .cz-firmas{display:flex;justify-content:space-around;gap:18mm;margin-top:26mm;break-inside:avoid}
+#cotiz .cz-firmas div{flex:1;text-align:center;font-size:12px}
+#cotiz .cz-firmas i{display:block;border-top:1px solid #1F1830;margin-bottom:6px}
+#cotiz .cz-firmas b{display:block}#cotiz .cz-firmas span{color:#6A5F7E}

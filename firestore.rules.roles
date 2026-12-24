@@ -1,0 +1,18 @@
+// OPCIONAL: reglas que hacen cumplir los roles en el servidor.
+// Pégalas en Firestore → Reglas SOLO cuando ya hayas entrado a la app como dueña
+// y hayas agregado a tus vendedores en «Ajustes y respaldo».
+// Un vendedor puede leer todo, pero solo escribir en ventas, productos (stock),
+// pedidos, cotizaciones, clientes y cierres de caja.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logeado() { return request.auth != null; }
+    function ficha() { return /databases/$(database)/documents/usuarios/$(request.auth.token.email); }
+    function esVendedor() { return exists(ficha()) && get(ficha()).data.rol == 'vendedor'; }
+    match /{col}/{id} {
+      allow read: if logeado();
+      allow write: if logeado() && (!esVendedor() ||
+        col in ['ventas','productos','pedidos','cotizaciones','clientes','cierres','diagnostico']);
+    }
+  }
+}

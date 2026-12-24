@@ -1,5 +1,6 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=18";
+import { firebaseConfig as FIREBASE } from "./config.js?v=19";
+import { montaExtra } from "./extra.js?v=19";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -101,6 +102,7 @@ const cierraMenu=()=>{$("#nav").classList.remove("on");$("#scrim").classList.rem
 $("#menuBtn").onclick=abreMenu;$("#scrim").onclick=cierraMenu;
 $("#probar").onclick=()=>{cierraMenu();store.prueba()};
 function ir(t){
+  if(document.body.classList.contains("v")&&document.querySelector("#nav button[data-t="+t+"].solo-d"))t="vender";
   cierraMenu();
   try{localStorage.setItem("seccion",t)}catch(e){}
   $$("#nav button[data-t]").forEach(x=>x.classList.toggle("on",x.dataset.t===t));
@@ -199,10 +201,11 @@ function pintaPedidos(){
   const orden=[...pedidos].sort((a,b)=>(a.estado==="Entregado")-(b.estado==="Entregado")||(a.entrega||"9").localeCompare(b.entrega||"9"));
   $("#qLista").innerHTML=orden.map(p=>{
     const tarde=p.estado!=="Entregado"&&p.entrega&&p.entrega<dia(Date.now());
-    return `<div class="card ${tarde?"atraso":""}"><div class="item"><div><b>${esc(p.cliente)}</b> — ${esc(p.detalle)}<br><small>Total ${money(p.total)} · Abono ${money(p.abono)} · <b>Saldo ${money(p.total-p.abono)}</b>${p.entrega?" · Entrega "+p.entrega.split("-").reverse().join("/"):""}${tarde?" · ¡atrasado!":""}</small></div><button class="btn r" data-qd="${p.id}">✕</button></div>
+    return `<div class="card ${tarde?"atraso":""}"><div class="item"><div><b>${esc(p.cliente)}</b> — ${esc(p.detalle)}<br><small>Total ${money(p.total)} · Abono ${money(p.abono)} · <b>Saldo ${money(p.total-p.abono)}</b>${p.entrega?" · Entrega "+p.entrega.split("-").reverse().join("/"):""}${tarde?" · ¡atrasado!":""}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn r" data-qd="${p.id}">✕</button><button class="btn s mini" data-qr="${p.id}">Recibo</button></div></div>
     <div class="chips est row" style="margin-bottom:0">${["Pendiente","Listo","Entregado"].map(e=>`<button class="${p.estado===e?"on":""}" data-qe="${p.id}|${e}">${e}</button>`).join("")}</div></div>`}).join("")||"<p style='text-align:center;color:#7b6f90'>Sin pedidos todavía.</p>";
   $$("[data-qe]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.qe.split("|");store.save("pedidos",{...pedidos.find(x=>x.id===id),estado:e})});
   $$("[data-qd]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar pedido?"))store.del("pedidos",b.dataset.qd)});
+  $$("[data-qr]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qr);X.reciboDe({nombre:p.cliente,monto:p.abono||p.total,concepto:p.detalle})});
 }
 $("#qAdd").onclick=async()=>{const c=$("#qCli").value.trim(),d=$("#qDet").value.trim();if(!c||!d)return toast("Falta cliente o detalle",true);
   await store.save("pedidos",{id:uid(),t:Date.now(),cliente:c,detalle:d,total:+$("#qTot").value||0,abono:+$("#qAbo").value||0,entrega:$("#qFec").value,estado:"Pendiente"});
@@ -299,27 +302,35 @@ function guardaCot(){
   if(!cotId){cotId=uid();cotT=Date.now()}
   const previa=cotizaciones.find(x=>x.id===cotId);
   const q={...leeForm(),id:cotId,num:cotNum,t:cotT,estado:previa?.estado||"Pendiente"};
-  store.save("cotizaciones",q);
+  store.save("cotizaciones",q);X.clienteAuto(q);
   const e=$("#cEdit");e.textContent="Cotización N° "+cotNum+" guardada en el registro. Los cambios se guardan al imprimir, enviar o tocar Guardar.";e.hidden=false;
   return q}
 
-// ---- documento imprimible (estilo editorial, sin recuadros) ----
-function armaDoc(q){
-  const val=new Date(q.t+(q.validez||7)*864e5),f0=new Date(q.t);
-  const lin=a=>a.filter(Boolean).join(" · ");
-  const emi=[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("");
-  const dat=[lin([q.rut&&"RUT "+q.rut,q.tel&&"Tel. "+q.tel]),lin([q.mail,q.dir])].filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("");
-  $("#cotiz").innerHTML=`<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg><table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>COTIZACIÓN</h1><p>N° ${esc(q.num)}</p><p>Fecha: ${fecha(f0)}</p><p>Válida hasta: ${fecha(val)}</p></div></div>
-    <div class="cz-partes"><div class="cz-cliente"><span class="cz-lab">Cotizado a</span><p class="cz-nom">${esc(q.cliente||"—")}</p>${dat}</div><div class="cz-cliente cz-yo"><span class="cz-lab">Emitido por</span><p class="cz-nom">Las Tres Brujitas SpA</p>${emi}</div></div>
-    <table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">Precio unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${q.lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>
-    <div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>
-    ${q.notas?`<p class="cz-not"><b>Notas:</b> ${esc(q.notas)}</p>`:""}
-    <p class="cz-pie">Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas<br>Los precios pueden variar pasada la fecha de validez.</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
-function imprime(q){armaDoc(q);const t0=document.title;
-  document.title=("Cotización "+q.num+(q.cliente?" - "+q.cliente:"")).replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
-  addEventListener("afterprint",()=>{document.title=t0},{once:true});const imgs=[...document.querySelectorAll("#cotiz img")];
+// ---- documento imprimible genérico (cotización, orden de compra, contratos, recibos) ----
+const lin=a=>a.filter(Boolean).join(" · ");
+const BANDA='<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg>';
+const bloque=(lab,nom,datos,cls="")=>`<div class="cz-cliente ${cls}"><span class="cz-lab">${esc(lab)}</span><p class="cz-nom">${esc(nom||"—")}</p>${datos.filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("")}</div>`;
+const datosEmisor=()=>[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean);
+const bloqueEmisor=(lab="Emitido por")=>bloque(lab,"Las Tres Brujitas SpA",datosEmisor(),"cz-yo");
+const PIE="Las Tres Brujitas SpA · Bazar, papelería, estampados y chapitas personalizadas";
+function docHTML({titulo,meta=[],cuerpo,pie}){
+  return BANDA+`<table class="wz"><thead><tr><td><div class="sp"></div></td></tr></thead><tbody><tr><td><div class="cz-top"><div class="cz-emisor"><img src="assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>${esc(titulo)}</h1>${meta.map(m=>`<p>${esc(m)}</p>`).join("")}</div></div>${cuerpo}<p class="cz-pie">${pie??PIE}</p></td></tr></tbody><tfoot><tr><td><div class="sp"></div></td></tr></tfoot></table>`}
+const tablaDoc=(lineas,labPrecio="Precio unit.")=>`<table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">${labPrecio}</th><th class="n">Subtotal</th></tr></thead><tbody>${lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>`;
+const sumasDoc=q=>`<div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>`;
+const notasDoc=(t,lab="Notas")=>t?`<p class="cz-not"><b>${lab}:</b> ${esc(t)}</p>`:"";
+function imprimeHTML(html,nombre){
+  $("#cotiz").innerHTML=html;const t0=document.title;
+  document.title=String(nombre||"Documento").replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
+  addEventListener("afterprint",()=>{document.title=t0},{once:true});
+  const imgs=[...document.querySelectorAll("#cotiz img")];
   const listo=Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=i.onerror=r})));
   Promise.race([listo,new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>print(),100))}
+function armaDoc(q){
+  const val=new Date(q.t+(q.validez||7)*864e5);
+  return docHTML({titulo:"COTIZACIÓN",meta:["N° "+q.num,"Fecha: "+fecha(new Date(q.t)),"Válida hasta: "+fecha(val)],
+    cuerpo:`<div class="cz-partes">${bloque("Cotizado a",q.cliente,[lin([q.rut&&"RUT "+q.rut,q.tel&&"Tel. "+q.tel]),lin([q.mail,q.dir])])}${bloqueEmisor()}</div>`+tablaDoc(q.lineas)+sumasDoc(q)+notasDoc(q.notas),
+    pie:PIE+"<br>Los precios pueden variar pasada la fecha de validez."})}
+const imprime=q=>imprimeHTML(armaDoc(q),"Cotización "+q.num+(q.cliente?" - "+q.cliente:""));
 $("#cPrint").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);imprime(guardaCot())};
 $("#cGuarda").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot();toast("Guardada: N° "+q.num)};
 $("#cWsp").onclick=()=>{if(!cot.length)return toast("Agrega al menos un ítem",true);const q=guardaCot(),val=new Date(q.t+q.validez*864e5);
@@ -344,26 +355,32 @@ function pintaReg(){
   const cls={Pendiente:"ep",Aceptada:"ea",Rechazada:"er"};
   $("#cLista").innerHTML=lista.map(q=>`<div class="card"><div class="item"><div><b>N° ${esc(q.num)}</b> · ${esc(q.cliente||"Sin cliente")}<br><small>${fecha(new Date(q.t))} · válida hasta ${fecha(new Date(q.t+(q.validez||7)*864e5))} · ${q.lineas.length} ítem${q.lineas.length===1?"":"s"}</small></div><b class="ctotq">${money(q.total)}</b></div>
     <div class="chips est row" style="margin:10px 0 8px">${["Pendiente","Aceptada","Rechazada"].map(e=>`<button class="${cls[e]} ${q.estado===e?"on":""}" data-re="${q.id}|${e}">${e}</button>`).join("")}</div>
-    <div class="row"><button class="btn s mini" data-ra="${q.id}">Abrir</button><button class="btn s mini" data-rp="${q.id}">PDF</button><button class="btn s mini" data-rd="${q.id}">Duplicar</button><button class="btn r" data-rx="${q.id}" style="margin-left:auto">✕</button></div></div>`).join("")
+    <div class="row"><button class="btn s mini" data-ra="${q.id}">Abrir</button><button class="btn s mini" data-rp="${q.id}">PDF</button><button class="btn s mini" data-rd="${q.id}">Duplicar</button><button class="btn s mini" data-rr="${q.id}">Recibo</button><button class="btn r" data-rx="${q.id}" style="margin-left:auto">✕</button></div></div>`).join("")
     ||"<p class='mut' style='text-align:center;padding:24px 0'>Aún no hay cotizaciones"+(regFiltro==="Todas"?" guardadas.":" con ese estado.")+"</p>";
   const get=id=>cotizaciones.find(x=>x.id===id);
-  $$("[data-re]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.re.split("|");store.save("cotizaciones",{...get(id),estado:e})});
+  $$("[data-re]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.re.split("|");{const q=get(id);store.save("cotizaciones",{...q,estado:e});if(e==="Aceptada")X.aceptada({...q,estado:e})}});
   $$("[data-ra]").forEach(b=>b.onclick=()=>cargaCot(get(b.dataset.ra),false));
   $$("[data-rd]").forEach(b=>b.onclick=()=>{cargaCot(get(b.dataset.rd),true);toast("Copia lista para editar")});
   $$("[data-rp]").forEach(b=>b.onclick=()=>imprime(get(b.dataset.rp)));
+  $$("[data-rr]").forEach(b=>b.onclick=()=>{const q=get(b.dataset.rr);X.reciboDe({nombre:q.cliente,rut:q.rut,monto:q.total,concepto:"Cotización N° "+q.num})});
   $$("[data-rx]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar esta cotización del registro?")){if(cotId===b.dataset.rx)sinNum();store.del("cotizaciones",b.dataset.rx)}});
 }
 pintaCot();
 
+// cotizar para un cliente de la libreta
+const cotizarA=c=>{vaciaCot();$("#cCli").value=c.nombre||"";$("#cRut").value=c.rut||"";$("#cTelC").value=c.tel||"";$("#cMailC").value=c.mail||"";$("#cDirC").value=c.dir||"";verCot("nueva");ir("cotizar");scrollTo({top:0})};
+const X=montaExtra({store,auth,AU,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lsG,lin,bloque,bloqueEmisor,docHTML,tablaDoc,sumasDoc,notasDoc,imprimeHTML,cotizarA,
+  empresa:()=>empresa,get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],setPedido:o=>store.save("pedidos",o),guardaProd:p=>store.save("productos",p),PIE});
+
 // ---------- inicio (con acceso si hay Firebase) ----------
 let iniciado=false;
 function iniciar(){
-  if(iniciado)return;iniciado=true;
-  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy();pintaCotSel()});
-  store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen()});
-  store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen()});
-  store.listen("pedidos",a=>{pedidos=a;pintaPedidos()});
-  store.listen("cotizaciones",a=>{cotizaciones=a;pintaReg()});
+  if(iniciado)return;iniciado=true;X.iniciar();
+  store.listen("productos",a=>{prods=a.sort((x,y)=>x.nombre.localeCompare(y.nombre));pintaProds();pintaBotones();pintaHoy();pintaCotSel();X.r()});
+  store.listen("ventas",a=>{ventas=a.sort((x,y)=>y.t-x.t);pintaHoy();pintaResumen();X.r()});
+  store.listen("gastos",a=>{gastos=a.sort((x,y)=>y.t-x.t);pintaGastos();pintaResumen();X.r()});
+  store.listen("pedidos",a=>{pedidos=a;pintaPedidos();X.r()});
+  store.listen("cotizaciones",a=>{cotizaciones=a;pintaReg();X.r()});
   store.listen("ajustes",a=>{empresa=a.find(x=>x.id==="empresa")||{};for(const k in camposE){const el=$(camposE[k]);if(document.activeElement!==el)el.value=empresa[k]||""}
     const res=[empresa.tel,empresa.mail].filter(Boolean).join(" · ");$("#empResumen").textContent=res||"Toca para completar";
     if(!empAbierto){empAbierto=true;$("#empBox").open=!(empresa.tel||empresa.mail||empresa.ig||empresa.dir)}});
