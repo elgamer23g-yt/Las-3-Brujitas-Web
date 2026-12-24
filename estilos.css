@@ -1,9 +1,9 @@
 /* ESTÉTICA: colores, tipografía y diseño. Se edita sin tocar la lógica. */
-:root{--noche:#1F1830;--perga:#FFF3DD;--mor:#4A2C7A;--nar:#F59A23;--ver:#3E9B6E;--ros:#E8588F;--lav:#8B6BC7;--card:#FFFBF2;--line:#EBDDBF}
-*{box-sizing:border-box}
-body{margin:0;font-family:Nunito,system-ui,sans-serif;background:var(--perga);color:var(--noche);
+:root{--ft:"Baloo 2",system-ui,sans-serif;--fx:"DM Sans",system-ui,sans-serif;--noche:#1F1830;--perga:#FFF3DD;--mor:#4A2C7A;--nar:#F59A23;--ver:#3E9B6E;--ros:#E8588F;--lav:#8B6BC7;--card:#FFFBF2;--line:#EBDDBF}
+*{box-sizing:border-box}body{font-variant-numeric:tabular-nums}
+body{margin:0;font-family:var(--fx);background:var(--perga);color:var(--noche);
   background-image:radial-gradient(circle at 12% 8%,#F59A2318 0,#0000 22%),radial-gradient(circle at 92% 30%,#8B6BC722 0,#0000 24%)}
-h1,h2{font-family:Fraunces,Georgia,serif;margin:0}
+h1,h2{font-family:var(--ft);margin:0}
 [hidden]{display:none!important}
 .tit{font-size:20px;margin:22px 0 8px}
 
@@ -20,20 +20,20 @@ section{display:none}section.on{display:block;animation:in .25s}
 
 /* productos para vender */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-.prod{background:var(--card);border:2px solid var(--line);border-top:7px solid var(--c,var(--line));border-radius:16px;padding:12px 8px;text-align:center;font:800 16px Nunito;cursor:pointer;position:relative;min-height:92px;color:var(--noche);box-shadow:0 3px 0 var(--line);transition:transform .08s}
+.prod{background:var(--card);border:2px solid var(--line);border-top:7px solid var(--c,var(--line));border-radius:16px;padding:12px 8px;text-align:center;font:800 16px var(--fx);cursor:pointer;position:relative;min-height:92px;color:var(--noche);box-shadow:0 3px 0 var(--line);transition:transform .08s}
 .prod:active{transform:scale(.95);background:#fff0cf}
 .prod small{display:block;color:var(--mor);font-size:16px;margin-top:4px}
-.prod em{display:block;font:700 12px Nunito;font-style:normal;color:#7b6f90;margin-top:2px}.prod em.bajo{color:var(--ros)}
+.prod em{display:block;font:700 12px var(--fx);font-style:normal;color:#7b6f90;margin-top:2px}.prod em.bajo{color:var(--ros)}
 .prod b{position:absolute;top:-10px;right:-6px;background:var(--nar);border-radius:99px;min-width:28px;padding:2px 7px;font-size:15px;box-shadow:0 2px 0 #0003}
 .vacio{text-align:center;color:#7b6f90;padding:30px 0}.vacio img{width:150px;opacity:.85}
 
 /* barra de cobro */
 .bar{position:fixed;left:0;right:0;bottom:0;background:var(--noche);color:var(--perga);padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-top:4px solid var(--nar);z-index:6}
-.bar .tot{font:900 28px Fraunces;flex:1;min-width:110px}
+.bar .tot{font:800 28px var(--ft);flex:1;min-width:110px}
 
 /* formularios y botones */
-select,input{font:600 16px Nunito;padding:11px;border-radius:10px;border:2px solid var(--line);background:#fff;max-width:100%;color:var(--noche)}
-.btn{border:0;border-radius:12px;padding:13px 18px;font:800 16px Nunito;cursor:pointer;background:var(--nar);color:var(--noche);box-shadow:0 3px 0 #0002}
+select,input{font:600 16px var(--fx);padding:11px;border-radius:10px;border:2px solid var(--line);background:#fff;max-width:100%;color:var(--noche)}
+.btn{border:0;border-radius:12px;padding:13px 18px;font:800 16px var(--fx);cursor:pointer;background:var(--nar);color:var(--noche);box-shadow:0 3px 0 #0002}
 .btn:active{transform:translateY(2px);box-shadow:none}
 .btn.g{background:var(--ver);color:#fff}.btn.s{background:#0000;border:2px solid var(--mor);color:var(--mor);box-shadow:none}.btn.r{background:var(--ros);color:#fff;padding:7px 11px}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
@@ -43,7 +43,7 @@ select,input{font:600 16px Nunito;padding:11px;border-radius:10px;border:2px sol
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
 .kpis div{background:var(--mor);color:var(--perga);border-radius:16px;padding:12px 6px;text-align:center}
 .kpis div.alt{background:var(--noche)}
-.kpis span{display:block;font:900 21px Fraunces;color:var(--nar)}.kpis small{font-size:13px}
+.kpis span{display:block;font:900 21px var(--ft);color:var(--nar)}.kpis small{font-size:13px}
 .prog{height:16px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
 .prog div{height:100%;width:0;background:linear-gradient(90deg,var(--nar),var(--ros));border-radius:99px;transition:width .5s}
 
@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;b
 .grafico small{font-size:10px;color:#6b5f80;margin-top:4px;white-space:nowrap}
 
 /* chips */
-.chips{margin:8px 0}.chips button{padding:8px 14px;border-radius:99px;border:2px solid var(--mor);background:#0000;font:800 14px Nunito;color:var(--mor);cursor:pointer}.chips button.on{background:var(--mor);color:var(--perga)}
+.chips{margin:8px 0}.chips button{padding:8px 14px;border-radius:99px;border:2px solid var(--mor);background:#0000;font:800 14px var(--fx);color:var(--mor);cursor:pointer}.chips button.on{background:var(--mor);color:var(--perga)}
 .est button{padding:7px 12px;font-size:13px}.est button.on{background:var(--ver);border-color:var(--ver);color:#fff}
 
 /* listas */
@@ -69,8 +69,8 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;b
 .sheet h2{font-size:24px;color:var(--mor);margin-bottom:10px}
 .sheet .lin{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
 .sheet label{display:block;font-weight:800;margin:12px 0 4px;color:var(--mor)}.sheet input,.sheet select{width:100%}
-.sheet .big{font:900 34px Fraunces;color:var(--mor);text-align:right;margin:8px 0}
-.vuelto{font:900 22px Fraunces;color:var(--ver);text-align:right;min-height:28px}
+.sheet .big{font:900 34px var(--ft);color:var(--mor);text-align:right;margin:8px 0}
+.vuelto{font:900 22px var(--ft);color:var(--ver);text-align:right;min-height:28px}
 
 /* acceso */
 #login{position:fixed;inset:0;background:var(--perga);z-index:50;display:flex;align-items:center;justify-content:center;padding:20px}
@@ -90,7 +90,7 @@ header .logo{height:46px;width:auto;max-width:62vw}
 #nav{position:fixed;top:0;bottom:0;left:0;width:290px;max-width:84vw;background:var(--perga);z-index:41;transform:translateX(-105%);transition:transform .28s;display:flex;flex-direction:column;box-shadow:6px 0 24px #0005;overflow-y:auto;border-right:4px solid var(--nar)}
 #nav.on{transform:none}
 .dhead{padding:22px 0 14px;text-align:center;border-bottom:3px dashed var(--line);margin-bottom:6px}.dhead img{width:140px}
-#nav button[data-t]{display:flex;align-items:center;gap:14px;margin:6px 14px 0;padding:14px;border:2px solid transparent;background:#0000;border-radius:16px;font:800 18px Nunito;color:var(--mor);cursor:pointer;text-align:left}
+#nav button[data-t]{display:flex;align-items:center;gap:14px;margin:6px 14px 0;padding:14px;border:2px solid transparent;background:#0000;border-radius:16px;font:800 18px var(--fx);color:var(--mor);cursor:pointer;text-align:left}
 #nav button[data-t] span{font-size:22px;width:28px;text-align:center}
 #nav button[data-t] i{margin-left:auto}
 #nav button[data-t].on{background:var(--mor);color:var(--perga);box-shadow:0 3px 0 var(--nar)}
@@ -98,3 +98,36 @@ header .logo{height:46px;width:auto;max-width:62vw}
 #estado{font-size:13px;font-weight:800;color:var(--mor);background:#4A2C7A14;padding:5px 12px;border-radius:99px}
 .btn.mini{padding:8px 14px;font-size:14px}
 .hola{margin:10px 0 12px}.hola h2{font-size:26px;color:var(--mor)}.hola p{margin:2px 0 0;color:#6b5f80;font-size:14px;text-transform:capitalize}
+
+/* reloj en la cabecera */
+#reloj{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;color:var(--perga);background:#ffffff14;border:2px solid #fff3;border-radius:99px;padding:5px 11px}
+#reloj b{font:700 16px var(--ft);letter-spacing:.5px}
+#punto{width:10px;height:10px;border-radius:50%;background:var(--nar)}#punto.on{background:#5BE0A0;box-shadow:0 0 8px #5BE0A0}#punto.off{background:var(--ros)}#punto.mid{background:var(--nar)}
+header .logo{max-width:48vw}
+
+/* tarjetas de producto con emoji y quitar */
+.prod .em{display:block;font-size:30px;line-height:1;margin-bottom:4px}
+.prod{padding-top:10px}
+.prod .menos{position:absolute;bottom:6px;right:6px;width:32px;height:32px;border-radius:50%;background:var(--noche);color:#fff;font:700 22px/30px var(--ft);text-decoration:none;display:block}
+.prod b{font-family:var(--ft)}
+
+/* barra de cobro de un toque */
+main{padding-bottom:210px}
+.bar{display:block;padding:10px 12px 12px}
+.bresumen{display:flex;align-items:center;gap:10px}
+.bar .tot{flex:none;min-width:0;font:800 30px var(--ft);color:var(--nar)}
+.lineas{flex:1;font-size:13px;color:#CFC2E6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.bresumen .btn.s{color:#fff;border-color:#fff7}
+.bpagos{display:grid;grid-template-columns:1.2fr 1fr 1fr .7fr;gap:8px;margin-top:8px}
+.pay{padding:10px 4px;font:700 14px/1.15 var(--fx);color:#fff;border-radius:14px}
+.p1{background:var(--ver)}.p2{background:var(--lav)}.p3{background:#D97B00}.p4{background:#ffffff1f;box-shadow:none}
+
+/* deshacer */
+#snack{position:fixed;left:12px;right:12px;bottom:16px;max-width:480px;margin:auto;background:var(--noche);color:#fff;border-radius:16px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30;border:2px solid var(--ver);font-weight:700;animation:in .25s}
+#snack button{background:var(--nar);border:0;border-radius:10px;padding:8px 14px;font:700 15px var(--fx);cursor:pointer}
+
+/* un poco más de vida */
+.kpis div{background:linear-gradient(160deg,var(--mor),#3A2266)}
+.kpis span{font-family:var(--ft);font-weight:800}
+h1,h2,.tit{letter-spacing:.2px}
+.card{box-shadow:0 3px 0 var(--line)}

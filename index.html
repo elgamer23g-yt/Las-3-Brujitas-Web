@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#4A2C7A">
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="assets/isotipo-color-claro.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@800;900&family=Nunito:wght@600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head><body>
 
@@ -23,6 +23,7 @@
 <header>
   <button id="menuBtn" aria-label="Abrir menú">☰<i id="bMenu" hidden></i></button>
   <img class="logo" src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas">
+  <div id="reloj"><span id="punto" class="mid"></span><b id="hora">--:--</b></div>
 </header>
 <div id="scrim"></div>
 <nav id="nav" aria-label="Menú">
@@ -90,8 +91,16 @@
 </section>
 </main>
 
-<div class="bar" id="bar" hidden><div class="tot" id="tot">$0</div>
-  <button class="btn s" style="color:#fff;border-color:#fff" id="limpiar">Borrar</button><button class="btn" id="cobrar">Cobrar</button></div>
+<div class="bar" id="bar" hidden>
+  <div class="bresumen"><div class="tot" id="tot">$0</div><div class="lineas" id="lineas"></div><button class="btn s mini" id="limpiar">Vaciar</button></div>
+  <div class="bpagos">
+    <button class="btn pay p1" data-pago="Efectivo">💵<br>Efectivo</button>
+    <button class="btn pay p2" data-pago="Débito">💳<br>Débito</button>
+    <button class="btn pay p3" data-pago="Transferencia">📲<br>Transfer.</button>
+    <button class="btn pay p4" id="mas" aria-label="Descuento y vuelto">⋯<br>Más</button>
+  </div>
+</div>
+<div id="snack" hidden><span id="snackTxt"></span><button id="deshacer">Deshacer</button></div>
 
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>

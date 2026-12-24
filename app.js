@@ -7,6 +7,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dia=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const CATS={"Papelería":"#8B6BC7","Bazar y feria":"#F59A23","Estampados":"#3E9B6E","Chapitas":"#E8588F","Otros":"#B9AEC9"};
+const EMO={"Papelería":"📓","Bazar y feria":"🧺","Estampados":"👕","Chapitas":"🏷️","Otros":"✨"};
 const tieneStock=p=>p.stock!==null&&p.stock!==undefined&&p.stock!=="";
 let toastT;
 const toast=(m,mal)=>{const t=$("#toast");t.textContent=m;t.classList.toggle("mal",!!mal);t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),mal?7000:1800)};
@@ -18,27 +19,36 @@ if (FIREBASE.apiKey) {
   const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
   const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
   AU = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-  const app = A.initializeApp(FIREBASE), db = F.getFirestore(app);
+  const app = A.initializeApp(FIREBASE);
+  // Long-polling: funciona aunque la red/navegador bloquee la conexión en tiempo real.
+  // Cache local persistente: lo registrado sin internet queda en el teléfono y se envía solo.
+  let db;
+  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }), experimentalForceLongPolling: true }); }
+  catch (e) { console.warn("sin cache persistente", e); try { db = F.initializeFirestore(app, { experimentalForceLongPolling: true }); } catch (e2) { db = F.getFirestore(app); } }
   auth = AU.getAuth(app);
   await AU.setPersistence(auth, AU.browserLocalPersistence).catch(() => {});
 
-  const pend={};
-  const estadoNube=()=>{$("#estado").textContent=Object.values(pend).some(Boolean)?"☁️ Guardando…":"☁️ En la nube ✓"};
+  const pend={},cache={};
+  const estadoNube=()=>{const off=Object.values(cache).some(Boolean),pe=Object.values(pend).some(Boolean);
+    $("#estado").textContent=off?"⚠️ Sin conexión: se guarda en este teléfono":pe?"☁️ Enviando…":"☁️ En la nube ✓";
+    $("#punto").className=off?"off":pe?"mid":"on"};
   store = {
     nombre: "☁️ En la nube",
     listen: (c, cb) => F.onSnapshot(
       F.collection(db, c), { includeMetadataChanges: true },
-      s => { pend[c]=s.metadata.hasPendingWrites; estadoNube(); cb(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
+      s => { pend[c]=s.metadata.hasPendingWrites; cache[c]=s.metadata.fromCache; estadoNube(); cb(s.docs.map(d => ({ ...d.data(), id: d.id }))); },
       e => { console.error("Firestore listen error:", c, e); toast("No se puede leer «"+c+"»: "+explica(e), true); }
     ),
     // No esperan al servidor: la pantalla responde al tiro y, si Firebase rechaza, se avisa.
     save: (c, o) => { F.setDoc(F.doc(db, c, o.id), o, { merge: true }).catch(e => { console.error("save", c, e); toast(explica(e), true); }); return Promise.resolve(); },
     del: (c, id) => { F.deleteDoc(F.doc(db, c, id)).catch(e => { console.error("del", c, e); toast(explica(e), true); }); return Promise.resolve(); },
     prueba: async () => {
+      const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),ms))]);
       const t0=Date.now();
-      try{await Promise.race([F.setDoc(F.doc(db,"diagnostico","ping"),{t:t0,quien:auth.currentUser?.email||""}),new Promise((_,r)=>setTimeout(()=>r({code:"timeout"}),8000))]);
-        toast("✅ Conexión y permisos OK ("+(Date.now()-t0)+" ms)")}
-      catch(e){toast(e.code==="timeout"?"No hay respuesta de Firebase en 8 s: revisa internet":explica(e),true)}
+      try{await lim(F.getDocFromServer(F.doc(db,"diagnostico","ping")),12000)}
+      catch(e){return toast(e.code==="timeout"?"No se alcanza la base de datos (la lectura no responde). Revisa que Firestore esté creado en Firebase y que tu red/antivirus no bloquee Google":explica(e),true)}
+      try{await lim(F.setDoc(F.doc(db,"diagnostico","ping"),{t:t0,quien:auth.currentUser?.email||""}),12000);toast("✅ Conexión y permisos OK ("+(Date.now()-t0)+" ms)")}
+      catch(e){toast(e.code==="timeout"?"Lee bien, pero no confirma la escritura":explica(e),true)}
     }
   };
 } else {
@@ -56,6 +66,11 @@ $("#estado").textContent = store.nombre;
 let prods=[],ventas=[],gastos=[],pedidos=[],cart={},rango=7,cat="Todas",editId=null;
 const metaGet=()=>+localStorage.getItem("meta")||0;
 
+// ---------- reloj local (liviano: se actualiza cada 15 s) ----------
+const reloj=()=>{$("#hora").textContent=new Date().toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit",hour12:false});
+  $("#fecha").textContent=new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"})};
+reloj();setInterval(reloj,15000);
+
 // ---------- navegación ----------
 const abreMenu=()=>{$("#nav").classList.add("on");$("#scrim").classList.add("on")};
 const cierraMenu=()=>{$("#nav").classList.remove("on");$("#scrim").classList.remove("on")};
@@ -68,7 +83,6 @@ function ir(t){
   barra();
 }
 $$("#nav button[data-t]").forEach(b=>b.onclick=()=>ir(b.dataset.t));
-$("#fecha").textContent=new Date().toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});
 
 // ---------- vender ----------
 function pintaCats(){
@@ -82,9 +96,10 @@ function pintaBotones(){
   $("#vacio").hidden=prods.length>0;
   $("#botones").innerHTML=lista.map(p=>{
     const quedan=tieneStock(p)?`<em class="${p.stock<=3?"bajo":""}">${p.stock>0?"quedan "+p.stock:"agotado"}</em>`:"";
-    return `<button class="prod" style="--c:${CATS[p.cat]||CATS.Otros}" data-id="${p.id}">${esc(p.nombre)}<small>${money(p.precio)}</small>${quedan}${cart[p.id]?`<b>${cart[p.id]}</b>`:""}</button>`}).join("");
+    return `<button class="prod" style="--c:${CATS[p.cat]||CATS.Otros}" data-id="${p.id}"><span class="em">${EMO[p.cat]||EMO.Otros}</span>${esc(p.nombre)}<small>${money(p.precio)}</small>${quedan}${cart[p.id]?`<b>${cart[p.id]}</b><u class="menos" aria-label="Quitar uno">−</u>`:""}</button>`}).join("");
   $$(".prod").forEach(b=>{
-    b.onclick=()=>{const p=prods.find(x=>x.id===b.dataset.id);
+    b.onclick=e=>{const p=prods.find(x=>x.id===b.dataset.id);
+      if(e.target.closest(".menos")){const i=p.id;if(cart[i]&&!--cart[i])delete cart[i];return pintaBotones()}
       if(tieneStock(p)&&(cart[p.id]||0)>=p.stock)return toast("Sin stock de "+p.nombre,true);
       cart[p.id]=(cart[p.id]||0)+1;pintaBotones()};
     b.oncontextmenu=e=>{e.preventDefault();const i=b.dataset.id;if(cart[i]&&!--cart[i])delete cart[i];pintaBotones()};
@@ -97,20 +112,33 @@ const subtotal=()=>Object.entries(cart).reduce((s,[i,n])=>s+n*(prods.find(p=>p.i
 function barra(){
   const hay=Object.keys(cart).length>0;
   $("#tot").textContent=money(subtotal());
+  $("#lineas").textContent=Object.entries(cart).map(([i,n])=>n+"× "+(prods.find(p=>p.id===i)?.nombre||"")).join(" · ");
   $("#bar").hidden=!(hay&&$("#vender").classList.contains("on"));
 }
 $("#busca").oninput=pintaBotones;
 $("#limpiar").onclick=()=>{cart={};pintaBotones()};
 
-// ---------- ventana de cobro ----------
+// ---------- cobrar: un toque por forma de pago ----------
 const modal=h=>{$("#sheet").innerHTML=h;$("#modal").hidden=false};
 const cerrar=()=>{$("#modal").hidden=true};
 $("#modal").onclick=e=>{if(e.target.id==="modal")cerrar()};
-$("#cobrar").onclick=()=>{
-  const items=Object.entries(cart).map(([i,n])=>{const p=prods.find(x=>x.id===i);return p&&{pid:i,nombre:p.nombre,cat:p.cat||"Otros",n,precio:p.precio,costo:p.costo||0}}).filter(Boolean);
-  if(!items.length)return;
+const armaItems=()=>Object.entries(cart).map(([i,n])=>{const p=prods.find(x=>x.id===i);return p&&{pid:i,nombre:p.nombre,cat:p.cat||"Otros",n,precio:p.precio,costo:p.costo||0}}).filter(Boolean);
+let ultima=null,snackT;
+function snack(msg){$("#snackTxt").textContent=msg;$("#snack").hidden=false;clearTimeout(snackT);snackT=setTimeout(()=>$("#snack").hidden=true,8000)}
+async function registrar(items,pago,desc){
+  const sub=items.reduce((s,x)=>s+x.n*x.precio,0),d=Math.min(desc||0,sub),tot=sub-d,costo=items.reduce((s,x)=>s+x.n*x.costo,0);
+  const venta={id:uid(),t:Date.now(),items,desc:d,total:tot,costo,pago},antes=[];
+  await store.save("ventas",venta);
+  for(const it of items){const p=prods.find(x=>x.id===it.pid);if(p&&tieneStock(p)){antes.push(p);await store.save("productos",{...p,stock:Math.max(0,p.stock-it.n)})}}
+  cart={};pintaBotones();ultima={venta,antes};snack("✅ "+money(tot)+" · "+pago);
+}
+$("#deshacer").onclick=async()=>{if(!ultima)return;await store.del("ventas",ultima.venta.id);for(const p of ultima.antes)await store.save("productos",p);ultima=null;$("#snack").hidden=true;toast("Venta deshecha")};
+$$("#bar [data-pago]").forEach(b=>b.onclick=()=>{const it=armaItems();if(it.length)registrar(it,b.dataset.pago,0)});
+// opciones extra: descuento y vuelto
+$("#mas").onclick=()=>{
+  const items=armaItems();if(!items.length)return;
   const sub=items.reduce((s,x)=>s+x.n*x.precio,0);
-  modal(`<h2>Cobrar</h2>${items.map(i=>`<div class="lin"><span>${i.n}× ${esc(i.nombre)}</span><b>${money(i.n*i.precio)}</b></div>`).join("")}
+  modal(`<h2>Descuento y vuelto</h2>${items.map(i=>`<div class="lin"><span>${i.n}× ${esc(i.nombre)}</span><b>${money(i.n*i.precio)}</b></div>`).join("")}
     <label>Descuento ($)</label><input id="mDes" type="number" inputmode="numeric" placeholder="0">
     <label>Forma de pago</label><select id="mPago"><option>Efectivo</option><option>Débito</option><option>Transferencia</option></select>
     <div id="mRec"><label>Paga con ($)</label><input id="mRecIn" type="number" inputmode="numeric" placeholder="Monto recibido"></div>
@@ -118,15 +146,10 @@ $("#cobrar").onclick=()=>{
     <div class="row" style="margin-top:12px"><button class="btn s" id="mNo" style="flex:1">Cancelar</button><button class="btn g" id="mOk" style="flex:2">Confirmar venta</button></div>`);
   const calc=()=>{const d=Math.min(+$("#mDes").value||0,sub),tot=sub-d,ef=$("#mPago").value==="Efectivo";
     $("#mRec").hidden=!ef;$("#mTot").textContent="Total "+money(tot);
-    const r=+$("#mRecIn").value||0;$("#mVuelto").textContent=ef&&r?(r>=tot?"Vuelto: "+money(r-tot):"Faltan "+money(tot-r)):"";return {d,tot}};
-  ["#mDes","#mRecIn"].forEach(s=>$(s).oninput=calc);$("#mPago").onchange=calc;calc();
+    const r=+$("#mRecIn").value||0;$("#mVuelto").textContent=ef&&r?(r>=tot?"Vuelto: "+money(r-tot):"Faltan "+money(tot-r)):"";return d};
+  ["#mDes","#mRecIn"].forEach(x=>$(x).oninput=calc);$("#mPago").onchange=calc;calc();
   $("#mNo").onclick=cerrar;
-  $("#mOk").onclick=async()=>{
-    const {d,tot}=calc(),costo=items.reduce((s,x)=>s+x.n*x.costo,0);
-    await store.save("ventas",{id:uid(),t:Date.now(),items,desc:d,total:tot,costo,pago:$("#mPago").value});
-    for(const it of items){const p=prods.find(x=>x.id===it.pid);if(p&&tieneStock(p))await store.save("productos",{...p,stock:Math.max(0,p.stock-it.n)})}
-    cart={};cerrar();pintaBotones();toast("Venta registrada: "+money(tot));
-  };
+  $("#mOk").onclick=async()=>{const d=calc(),pago=$("#mPago").value;cerrar();await registrar(items,pago,d)};
 };
 
 // ---------- hoy ----------
