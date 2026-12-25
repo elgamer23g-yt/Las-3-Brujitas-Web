@@ -1,7 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=21";
-import { montaExtra } from "./extra.js?v=21";
-import { montaMas } from "./mas.js?v=21";
+import { firebaseConfig as FIREBASE } from "./config.js?v=22";
+import { montaExtra } from "./extra.js?v=22";
+import { montaMas } from "./mas.js?v=22";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -411,6 +411,10 @@ if(auth){
   $("#loginForm").onsubmit=async e=>{e.preventDefault();$("#lError").textContent="";
     try{await AU.signInWithEmailAndPassword(auth,$("#lEmail").value.trim(),$("#lPass").value)}
     catch(err){$("#lError").textContent="Correo o contraseña incorrectos"}};
+  $("#lOlvide").onclick=async()=>{const m=$("#lEmail").value.trim(),e=$("#lError");e.style.color="";
+    if(!m){e.textContent="Escribe tu correo arriba y vuelve a tocar «¿Olvidaste tu contraseña?»";return}
+    try{await AU.sendPasswordResetEmail(auth,m);e.style.color="#3E9B6E";e.textContent="Si ese correo tiene cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también spam."}
+    catch(err){e.textContent=err.code==="auth/invalid-email"?"Ese correo no es válido":"No se pudo enviar el correo. Intenta de nuevo en un rato."}};
   $("#salir").hidden=false;$("#salir").onclick=async()=>{await AU.signOut(auth);location.reload()};
   AU.onAuthStateChanged(auth,u=>{if(u){$("#login").hidden=true;iniciar()}else $("#login").hidden=false});
 }else iniciar();

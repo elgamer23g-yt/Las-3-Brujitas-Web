@@ -77,7 +77,9 @@ const guarda=async d=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import
   const A=await import(FB+"firebase-app.js"),S=await import(FB+"firebase-firestore.js"),app=A.getApps().length?A.getApp():A.initializeApp(F);
   return {S,db:S.initializeFirestore(app,{experimentalForceLongPolling:true},F.databaseId||"(default)")}})();
   const {S,db}=await dbP;await lim(S.setDoc(S.doc(db,"solicitudes",(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))),d),9000)};
-const avisa=d=>C.ntfy?lim(fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:C.ntfy,title:"Nueva solicitud en la web",message:d.servicio+(d.cantidad?" ("+d.cantidad+" un.)":"")+". Revísala en Trabajadores → Solicitudes.",click:location.origin+"/trabajadores/",tags:["sparkles"]})}),6000):Promise.reject(0);
+const avisa=async d=>{if(!C.ntfy)throw 0;const u="https://ntfy.sh/"+encodeURIComponent(C.ntfy),msg=d.servicio+(d.cantidad?" ("+d.cantidad+" un.)":"")+". Revísala en Trabajadores → Solicitudes.";
+  try{const r=await lim(fetch(u,{method:"POST",body:msg,headers:{Title:"Nueva solicitud en la web",Click:location.origin+"/trabajadores/",Tags:"sparkles"}}),6000);if(r.ok)return}catch(e){}
+  await lim(fetch(u,{method:"POST",body:"Nueva solicitud en la web: "+msg,mode:"no-cors"}),6000)};
 $("#f").onsubmit=async e=>{e.preventDefault();const btn=$("#env");btn.disabled=true;btn.textContent="Enviando…";
   const d={nombre:$("#n").value.trim().slice(0,100),contacto:$("#c").value.trim().slice(0,120),servicio:$("#s").value,cantidad:$("#q").value.trim().slice(0,30),mensaje:$("#m").value.trim().slice(0,1500),t:Date.now(),estado:"Nueva",origen:"web"};
   const t=`Hola, soy ${d.nombre}. Me interesa: ${d.servicio}${d.cantidad?" ("+d.cantidad+" unidades aprox.)":""}.\n${d.mensaje}\nContacto: ${d.contacto}`;

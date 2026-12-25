@@ -132,13 +132,25 @@ function pintaSol(){
   $$("[data-sc]").forEach(b=>{b.onclick=()=>{const s=f(b.dataset.sc);C.cotizarA({nombre:s.nombre,tel:esMail(s.contacto)?"":s.contacto,mail:esMail(s.contacto)?s.contacto:""});
     $("#cDesc").value=s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":"");if(s.estado==="Nueva"||s.estado==="Contactada")est(s,"Cotizada");toast("Cotización iniciada para "+s.nombre)}});
   badges()}
-// avisos al celular (ntfy)
-if(CONTACTO.ntfy){$("#avisoCard").hidden=false;$("#avTema").textContent=CONTACTO.ntfy;
-  $("#avTest").onclick=async()=>{try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:CONTACTO.ntfy,title:"Aviso de prueba",message:"Si ves esto, las notificaciones funcionan ✅",tags:["white_check_mark"]})});toast("Aviso enviado: revisa tu celular")}catch(e){toast("No se pudo enviar el aviso",true)}}}
+// avisos: (1) notificación del propio dispositivo mientras la app está abierta, (2) ntfy para cuando está cerrada
+let swReg=null;
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(e=>console.warn("sw",e));
+const avisoLocal=async(t,cuerpo)=>{try{if(!("Notification" in window)||Notification.permission!=="granted")return false;
+  const r=swReg||await navigator.serviceWorker.ready;await r.showNotification(t,{body:cuerpo,icon:"../assets/isotipo-redondo.svg",badge:"../assets/isotipo-redondo.svg",tag:"solicitud",renotify:true});return true}catch(e){console.warn("notif",e);return false}};
+const pingNtfy=async(titulo,msg)=>{const u="https://ntfy.sh/"+encodeURIComponent(CONTACTO.ntfy);
+  try{const r=await fetch(u,{method:"POST",body:msg,headers:{Title:titulo,Click:location.origin+"/trabajadores/",Tags:"sparkles"}});if(r.ok)return true}catch(e){}
+  try{await fetch(u,{method:"POST",body:titulo+": "+msg,mode:"no-cors"});return true}catch(e){return false}};
+const estadoAviso=()=>{const p=("Notification" in window)?Notification.permission:"no";$("#avLocal").textContent=p==="granted"?"✅ Avisos de este dispositivo activados":p==="denied"?"Bloqueados en este navegador (actívalos en los ajustes del sitio)":p==="no"?"Este navegador no permite notificaciones":"Activar avisos en este dispositivo";$("#avLocal").disabled=p==="granted"||p==="no"};
+$("#avLocal").onclick=async()=>{const p=await Notification.requestPermission();estadoAviso();if(p==="granted"){await avisoLocal("Avisos activados","Te avisaremos de las nuevas solicitudes mientras la app esté abierta.");toast("Avisos activados")}};
+estadoAviso();
+if(CONTACTO.ntfy){$("#avTema").textContent=CONTACTO.ntfy;
+  $("#avTest").onclick=async()=>{const ok=await pingNtfy("Aviso de prueba","Si ves esto, las notificaciones funcionan ✅");toast(ok?"Aviso enviado. Revisa la app ntfy de tu celular":"No se pudo contactar ntfy.sh desde este navegador/red. Prueba abrir https://ntfy.sh en este mismo equipo.",!ok)}}
+else $("#avNtfy").hidden=true;
+$("#avisoCard").hidden=false;
 
 const refresca=()=>{pintaCobrar();pintaAgenda();badges()};
 let ini=false;
 return {ferias:()=>ferias,r:()=>{if(ini)refresca()},
   iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});store.listen("ferias",a=>{ferias=a;refresca()});
-    store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>toast("📩 Nueva solicitud de "+s.nombre));solic=a;soInit=true;pintaSol()})}}
+    store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>{toast("📩 Nueva solicitud de "+s.nombre);avisoLocal("Nueva solicitud: "+s.nombre,s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":""))});solic=a;soInit=true;pintaSol()})}}
 }

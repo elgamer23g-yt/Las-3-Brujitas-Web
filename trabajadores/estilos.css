@@ -279,3 +279,5 @@ textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
 #cotiz .cat-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px dotted #CFC4E0;font-size:13px}
 #cotiz .cat-item b{font:800 14px var(--ft);color:var(--c,#4A2C7A);white-space:nowrap}
 #cotiz .cat-fin{margin-top:22px;text-align:center;font:700 13px var(--ft);color:#4A2C7A;background:#FFF3DD;border-radius:12px;padding:10px}
+
+.link{display:block;margin:10px auto 0;background:none;border:0;color:var(--mor);font:600 14px var(--fx);text-decoration:underline;cursor:pointer}

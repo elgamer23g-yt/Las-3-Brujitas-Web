@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4A2C7A">
+<title>Las Tres Brujitas · Tu cuenta</title>
+<link rel="icon" href="../assets/isotipo-redondo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--mor:#4A2C7A;--nar:#F59A23;--ver:#3E9B6E;--ros:#E8588F;--perg:#FFF3DD;--noche:#1F1830;--muted:#6A5F7E;--line:#E9E0CF}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;grid-template-rows:auto 1fr;background:var(--perg);font:400 16px/1.55 "DM Sans",system-ui,sans-serif;color:var(--noche)}
+.banda{display:flex;height:8px}.banda i{flex:1}
+main{display:grid;place-items:center;padding:24px 16px}
+.caja{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;text-align:center;box-shadow:0 18px 40px #4A2C7A14;animation:in .4s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.caja img{width:150px;margin-bottom:10px}h1{font:800 24px/1.15 "Baloo 2",system-ui,sans-serif;color:var(--mor);margin:6px 0 8px}
+p{margin:0 0 14px;color:var(--muted)}b{color:var(--noche)}
+input{width:100%;font:500 16px "DM Sans",system-ui,sans-serif;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px}input:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
+.btn{display:block;width:100%;border:0;border-radius:99px;padding:13px 20px;font:700 16px "Baloo 2",system-ui,sans-serif;background:var(--nar);color:var(--noche);cursor:pointer;text-decoration:none;margin-top:6px}
+.btn:disabled{opacity:.6}.err{color:var(--ros);font-weight:600;min-height:1.4em;margin:0 0 6px}.ok{font-size:46px;margin:0}
+</style></head><body>
+<div class="banda"><i style="background:#4A2C7A"></i><i style="background:#F59A23"></i><i style="background:#3E9B6E"></i><i style="background:#8B6BC7"></i><i style="background:#E8588F"></i></div>
+<main><div class="caja" id="c"><img src="../assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div id="v"><p>Un momento…</p></div></div></main>
+<script type="module">
+import { firebaseConfig as F } from "./config.js?v=22";
+const $=s=>document.querySelector(s),V=$("#v"),q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode");
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MSG={"auth/expired-action-code":"Este enlace ya venció. Pide uno nuevo desde «¿Olvidaste tu contraseña?».","auth/invalid-action-code":"Este enlace ya se usó o no es válido. Pide uno nuevo.","auth/user-disabled":"Esta cuenta está deshabilitada. Habla con quien administra el sistema.","auth/user-not-found":"No encontramos esa cuenta.","auth/weak-password":"La contraseña es muy débil: usa al menos 6 caracteres.","auth/network-request-failed":"Sin conexión. Revisa tu internet e inténtalo de nuevo."};
+const err=e=>MSG[e&&e.code]||"Ocurrió un problema. Intenta de nuevo.";
+const fin=(icono,tit,txt,btn="Ir al sistema")=>{V.innerHTML=`<p class="ok">${icono}</p><h1>${tit}</h1><p>${txt}</p><a class="btn" href="./">${btn}</a>`};
+const mal=t=>fin("😕","No pudimos continuar",t,"Volver al inicio");
+(async()=>{
+  if(!F.apiKey||!mode||!code)return mal("Este enlace no es válido o está incompleto. Pide uno nuevo desde la pantalla de acceso.");
+  const A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),U=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),auth=U.getAuth(A.initializeApp(F));
+  try{
+    if(mode==="resetPassword"){
+      const mail=await U.verifyPasswordResetCode(auth,code);
+      V.innerHTML=`<h1>Crea tu contraseña nueva</h1><p>Para la cuenta <b>${E(mail)}</b></p><form id="f"><input id="p1" type="password" placeholder="Contraseña nueva (mín. 6 caracteres)" autocomplete="new-password" required minlength="6"><input id="p2" type="password" placeholder="Repite la contraseña" autocomplete="new-password" required><p class="err" id="e"></p><button class="btn" id="b">Guardar contraseña</button></form>`;
+      $("#f").onsubmit=async ev=>{ev.preventDefault();const e=$("#e");e.textContent="";
+        if($("#p1").value!==$("#p2").value)return e.textContent="Las contraseñas no coinciden.";
+        $("#b").disabled=true;try{await U.confirmPasswordReset(auth,code,$("#p1").value);fin("✅","¡Listo!","Tu contraseña fue actualizada. Ya puedes ingresar.","Ingresar")}
+        catch(x){e.textContent=err(x);$("#b").disabled=false}}}
+    else if(mode==="verifyEmail"){await U.applyActionCode(auth,code);fin("✅","Correo confirmado","Gracias, ya verificamos tu correo.")}
+    else if(mode==="recoverEmail"){const i=await U.checkActionCode(auth,code);await U.applyActionCode(auth,code);fin("✅","Correo restaurado",`Volvimos a dejar <b>${E(i.data.email||"")}</b> como correo de tu cuenta. Si no fuiste tú quien lo cambió, cambia tu contraseña ahora.`,"Ir al sistema")}
+    else mal("Este tipo de enlace no está disponible.");
+  }catch(x){mal(err(x))}
+})();
+</script></body></html>
