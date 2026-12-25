@@ -6,33 +6,62 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=5">
+<link rel="stylesheet" href="sitio.css?v=7">
 </head><body>
+<div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
-<header><div class="nav">
+<header id="top"><div class="nav">
   <a href="#inicio"><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
-  <nav><a href="#servicios">Servicios</a><a href="#como">Cómo trabajamos</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
+  <nav><a href="#servicios">Servicios</a><a href="#ideas">Ideas</a><a href="#como">Cómo trabajamos</a><a href="#faq">Preguntas</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
 </div></header>
 
-<div class="hero" id="inicio"><div>
-  <h1>Lo que imaginas, <em>hecho a tu medida</em></h1>
-  <p>Chapitas y estampados personalizados para eventos, equipos, marcas y regalos. Además, papelería y bazar. Cuéntanos tu idea y te la cotizamos.</p>
-  <div class="acc"><a class="btn" href="#cotiza">Pedir cotización</a><a class="btn s" href="#servicios">Ver servicios</a></div>
-</div><img class="iso" src="assets/isotipo-color-claro.svg" alt=""></div>
+<div class="hero" id="inicio">
+  <div id="chispas" aria-hidden="true"></div>
+  <img class="iso" id="iso" src="assets/isotipo-color-claro.svg" alt="">
+  <div class="hero-in">
+    <p class="etq rev">Emprendimiento familiar</p>
+    <h1 class="rev">Lo que imaginas, <em>hecho a tu medida</em></h1>
+    <p class="lead rev">Personalizamos <b id="rot" class="rot">chapitas</b> para eventos, equipos, marcas y regalos. Además, papelería y bazar. Cuéntanos tu idea y te la cotizamos.</p>
+    <div class="acc rev"><a class="btn" href="#cotiza">Pedir cotización</a><a class="btn s" href="#servicios">Ver servicios</a></div>
+  </div>
+</div>
+<div class="marq" aria-hidden="true"><div class="marq-in"><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span></div></div>
 
 <section id="servicios"><div>
-  <h2>Qué hacemos</h2><p class="sub">Trabajamos por encargo, en pocas unidades o por cantidad.</p>
+  <h2 class="rev">Qué hacemos</h2><p class="sub rev">Trabajamos por encargo, con tu idea como punto de partida.</p>
   <div class="grid">
-    <div class="card rev" style="--c:var(--ros)"><span class="em">🏷️</span><h3>Chapitas personalizadas</h3><p>Con tu diseño, tu logo o una idea que armamos contigo. Ideales para eventos, cursos, cumpleaños y marcas.</p></div>
-    <div class="card rev" style="--c:var(--ver)"><span class="em">👕</span><h3>Estampados personalizados</h3><p>Llevamos tu diseño a prendas y otros productos, para equipos, celebraciones o tu propio emprendimiento.</p></div>
-    <div class="card rev" style="--c:var(--nar)"><span class="em">📄</span><h3>Pedidos para empresas y eventos</h3><p>Cotización formal en PDF, plazo de entrega claro y abono para partir. Todo por escrito.</p></div>
-    <div class="card rev" style="--c:var(--lav)"><span class="em">🧺</span><h3>Papelería y bazar en feria</h3><p>Artículos de papelería y bazar para el día a día. Encuéntranos en la feria.</p></div>
+    <div class="card tilt rev" style="--c:var(--ros)"><span class="em">🏷️</span><h3>Chapitas personalizadas</h3><p>Con tu diseño, tu logo o una idea que armamos contigo. Ideales para eventos, cursos, cumpleaños y marcas.</p></div>
+    <div class="card tilt rev" style="--c:var(--ver)"><span class="em">👕</span><h3>Estampados personalizados</h3><p>Llevamos tu diseño a prendas y otros productos, para equipos, celebraciones o tu propio emprendimiento.</p></div>
+    <div class="card tilt rev" style="--c:var(--nar)"><span class="em">📄</span><h3>Pedidos para empresas y eventos</h3><p>Cotización formal en PDF, plazo de entrega claro y todo por escrito.</p></div>
+    <div class="card tilt rev" style="--c:var(--lav)"><span class="em">🧺</span><h3>Papelería y bazar en feria</h3><p>Artículos de papelería y bazar para el día a día. Encuéntranos en la feria.</p></div>
+  </div>
+</div></section>
+
+<section id="ideas" class="alt"><div>
+  <h2 class="rev">Ideas para tu pedido</h2><p class="sub rev">Algunas ocasiones en las que una chapita o un estampado hacen la diferencia.</p>
+  <div class="ideas">
+    <div class="idea rev" style="--c:var(--ros)"><b>🎂</b><span>Cumpleaños y celebraciones</span></div>
+    <div class="idea rev" style="--c:var(--ver)"><b>🎓</b><span>Cursos, colegios y generaciones</span></div>
+    <div class="idea rev" style="--c:var(--nar)"><b>🚀</b><span>Emprendimientos y marcas</span></div>
+    <div class="idea rev" style="--c:var(--lav)"><b>🏆</b><span>Equipos y campeonatos</span></div>
+    <div class="idea rev" style="--c:var(--ros)"><b>🎁</b><span>Regalos con sello propio</span></div>
+    <div class="idea rev" style="--c:var(--ver)"><b>🎪</b><span>Ferias y eventos</span></div>
+  </div>
+</div></section>
+
+<section id="porque"><div>
+  <h2 class="rev">Por qué elegirnos</h2>
+  <div class="grid cuatro">
+    <div class="val rev"><span>✨</span><h3>Hecho a tu medida</h3><p>Tu idea es el punto de partida, no un catálogo cerrado.</p></div>
+    <div class="val rev"><span>👀</span><h3>Muestra antes de producir</h3><p>Ves cómo quedará y lo apruebas antes de empezar.</p></div>
+    <div class="val rev"><span>📝</span><h3>Todo por escrito</h3><p>Cotización clara, con precios, validez y condiciones.</p></div>
+    <div class="val rev"><span>🏡</span><h3>Trato cercano</h3><p>Somos un emprendimiento familiar: hablas directo con quienes lo hacen.</p></div>
   </div>
 </div></section>
 
 <section class="pasos" id="como"><div>
-  <h2>Cómo trabajamos</h2><p class="sub">Simple y sin sorpresas.</p>
-  <div class="grid">
+  <h2 class="rev">Cómo trabajamos</h2><p class="sub rev">Simple y sin sorpresas.</p>
+  <div class="grid lin">
     <div class="paso rev"><h3>Cuéntanos tu idea</h3><p>Qué necesitas, para cuándo y cuántas unidades.</p></div>
     <div class="paso rev"><h3>Recibes tu cotización</h3><p>Con detalle de precios, validez y condiciones.</p></div>
     <div class="paso rev"><h3>Diseño y aprobación</h3><p>Te mostramos una muestra antes de producir.</p></div>
@@ -40,9 +69,18 @@
   </div>
 </div></section>
 
+<section id="faq" class="alt"><div class="faqw">
+  <h2 class="rev">Preguntas frecuentes</h2>
+  <details class="rev"><summary>¿Puedo enviar mi propio diseño?</summary><p>Sí. Puedes enviarnos tu logo o tu diseño, o contarnos la idea y la armamos contigo. Antes de producir te mostramos una muestra para que la apruebes.</p></details>
+  <details class="rev"><summary>¿Cuánto demora un pedido?</summary><p>Depende de la cantidad y del diseño. Te indicamos el plazo de entrega en la cotización.</p></details>
+  <details class="rev"><summary>¿Cómo se paga?</summary><p>La forma de pago y el abono para partir se acuerdan en la cotización, por escrito.</p></details>
+  <details class="rev"><summary>¿Hacen pedidos para empresas o eventos?</summary><p>Sí. Podemos emitir una cotización formal en PDF con todos los datos de tu empresa.</p></details>
+  <details class="rev"><summary>¿Dónde puedo verlos o retirar mi pedido?</summary><p id="faqDonde">Escríbenos y coordinamos. También puedes encontrarnos en la feria.</p></details>
+</div></section>
+
 <section id="cotiza"><div class="cot">
-  <div class="izq" id="contacto"><h2>Pide tu cotización</h2><p class="sub">Completa el formulario y nos llega tu mensaje listo para responderte. No tienes que registrarte. También puedes escribirnos directamente:</p><div id="cDatos" class="datos"></div></div>
-  <form id="f">
+  <div class="izq" id="contacto"><h2 class="rev">Pide tu cotización</h2><p class="sub rev">Completa el formulario y nos llega tu mensaje listo para responderte. No tienes que registrarte. También puedes escribirnos directamente:</p><div id="cDatos" class="datos"></div></div>
+  <form id="f" class="rev">
     <label for="n">Tu nombre</label><input id="n" required autocomplete="name">
     <label for="c">Tu teléfono o correo</label><input id="c" required placeholder="Para responderte" autocomplete="tel">
     <label for="s">¿Qué te interesa?</label><select id="s"><option>Chapitas personalizadas</option><option>Estampados personalizados</option><option>Pedido para empresa o evento</option><option>Otro</option></select>
@@ -52,41 +90,57 @@
   </form>
 </div></section>
 
-
 <footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="trabajadores/">Acceso trabajadores</a></div></footer>
+<a id="wa" class="fab" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
+<button id="sube" class="sube" aria-label="Volver arriba" hidden>↑</button>
 <script type="module">
-import {CONTACTO as C} from "./contacto.js?v=1";
-import {avisar} from "./avisos.js?v=1";
-C.whatsapp=String(C.whatsapp||"").replace(/\D/g,"");C.instagram=String(C.instagram||"").replace(/^@/,"").trim();if(!/.+@.+\..+/.test(C.correo||""))C.correo="";
+import {CONTACTO as C} from "./contacto.js?v=2";
+const WA=String(C.whatsapp||"").replace(/\D/g,"");C.instagram=String(C.instagram||"").replace(/^@/,"").trim();if(!/.+@.+\..+/.test(C.correo||""))C.correo="";
 const $=s=>document.querySelector(s);$("#y").textContent=new Date().getFullYear();
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+// ---- contacto ----
 const it=[];
-if(C.whatsapp)it.push(["💬","WhatsApp",`<a href="https://wa.me/${E(C.whatsapp)}" target="_blank" rel="noopener">${E(/^569\d{8}$/.test(C.whatsapp)?"+56 9 "+C.whatsapp.slice(3,7)+" "+C.whatsapp.slice(7):"+"+C.whatsapp)}</a>`]);
+if(WA)it.push(["💬","WhatsApp",`<a href="https://wa.me/${WA}" target="_blank" rel="noopener">${E(/^569\d{8}$/.test(WA)?"+56 9 "+WA.slice(3,7)+" "+WA.slice(7):"+"+WA)}</a>`]);
 if(C.instagram)it.push(["📸","Instagram",`<a href="https://instagram.com/${E(C.instagram)}" target="_blank" rel="noopener">@${E(C.instagram)}</a>`]);
 if(C.correo)it.push(["✉️","Correo",`<a href="mailto:${E(C.correo)}">${E(C.correo)}</a>`]);
-if(C.ubicacion)it.push(["📍","Dónde encontrarnos",E(C.ubicacion)]);
+if(C.ubicacion)it.push(["📍","Dónde encontrarnos",`${E(C.ubicacion)}<br><a href="https://www.google.com/maps/search/${encodeURIComponent(C.ubicacion.split(" - ")[0])}" target="_blank" rel="noopener">Ver en el mapa →</a>`]);
 if(C.horario)it.push(["🕒","Horario",E(C.horario)]);
-const html=it.map(([i,t,v])=>`<div class="dato"><span class="i">${i}</span><div><small>${t}</small>${v}</div></div>`).join("");
-$("#cDatos").innerHTML=html||'<p style="color:var(--muted);margin:0">Pronto publicaremos aquí nuestros datos de contacto.</p>';
+$("#cDatos").innerHTML=it.map(([i,t,v])=>`<div class="dato"><span class="i">${i}</span><div><small>${t}</small>${v}</div></div>`).join("")||'<p style="color:var(--muted);margin:0">Pronto publicaremos aquí nuestros datos de contacto.</p>';
+if(C.ubicacion)$("#faqDonde").textContent="Nos encuentras en: "+C.ubicacion+". También puedes escribirnos y coordinamos.";
+if(WA){const a=$("#wa");a.href="https://wa.me/"+WA+"?text="+encodeURIComponent("Hola, quisiera cotizar un pedido.");a.hidden=false}
+// ---- formulario ----
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";let dbP=null;
 const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tiempo")),ms))]);
 const guarda=async d=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import("./trabajadores/config.js?v=21");if(!F.apiKey)throw new Error("sin firebase");
   const A=await import(FB+"firebase-app.js"),S=await import(FB+"firebase-firestore.js"),app=A.getApps().length?A.getApp():A.initializeApp(F);
   return {S,db:S.initializeFirestore(app,{experimentalForceLongPolling:true},F.databaseId||"(default)")}})();
   const {S,db}=await dbP;await lim(S.setDoc(S.doc(db,"solicitudes",(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))),d),9000)};
-const avisa=async d=>{const r=await avisar({titulo:"Nueva solicitud en la web",resumen:d.servicio+(d.cantidad?" ("+d.cantidad+" un.)":"")+". Revísala en Trabajadores → Solicitudes.",
-  detalle:"Nueva solicitud en la web\n\n"+d.nombre+"\n"+d.contacto+"\n"+d.servicio+(d.cantidad?" · "+d.cantidad+" un.":"")+(d.mensaje?"\n\n"+d.mensaje:"")+"\n\nRevísala en "+location.origin+"/trabajadores/"});
-  if(!r.length||!r.some(x=>x.ok))throw new Error("sin aviso")};
 $("#f").onsubmit=async e=>{e.preventDefault();const btn=$("#env");btn.disabled=true;btn.textContent="Enviando…";
   const d={nombre:$("#n").value.trim().slice(0,100),contacto:$("#c").value.trim().slice(0,120),servicio:$("#s").value,cantidad:$("#q").value.trim().slice(0,30),mensaje:$("#m").value.trim().slice(0,1500),t:Date.now(),estado:"Nueva",origen:"web"};
   const t=`Hola, soy ${d.nombre}. Me interesa: ${d.servicio}${d.cantidad?" ("+d.cantidad+" unidades aprox.)":""}.\n${d.mensaje}\nContacto: ${d.contacto}`;
-  const [r1,r2]=await Promise.allSettled([guarda(d),avisa(d)]);
+  let ok=true;try{await guarda(d)}catch(x){ok=false;console.warn(x)}
   btn.disabled=false;btn.textContent="Enviar solicitud";
-  if(r1.status==="fulfilled"){$("#f").reset();$("#fm").innerHTML="✅ ¡Listo! Recibimos tu solicitud y te contactaremos pronto."+(C.whatsapp?` ¿Prefieres acelerar? <a href="https://wa.me/${E(C.whatsapp)}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" style="color:var(--mor);font-weight:700">Escríbenos por WhatsApp</a>`:"")}
-  else if(C.whatsapp)window.open("https://wa.me/"+C.whatsapp+"?text="+encodeURIComponent(t),"_blank");
+  if(ok){$("#f").reset();$("#fm").innerHTML="✅ ¡Listo! Recibimos tu solicitud y te contactaremos pronto."+(WA?` ¿Prefieres acelerar? <a href="https://wa.me/${WA}?text=${encodeURIComponent(t)}" target="_blank" rel="noopener" style="color:var(--mor);font-weight:700">Escríbenos por WhatsApp</a>`:"")}
+  else if(WA)window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(t),"_blank");
   else if(C.correo)location.href="mailto:"+C.correo+"?subject="+encodeURIComponent("Cotización: "+d.servicio)+"&body="+encodeURIComponent(t);
   else{navigator.clipboard?.writeText(t).catch(()=>{});$("#fm").textContent="No pudimos enviar tu solicitud ahora. Copiamos tu mensaje: pégalo donde nos escribas, o inténtalo de nuevo en un rato."}};
-const io=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){x.target.classList.add("v");io.unobserve(x.target)}}),{threshold:.15});
-document.querySelectorAll(".rev").forEach((el,i)=>{el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
+
+// ---- animaciones ----
+const io=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){x.target.classList.add("v");io.unobserve(x.target)}}),{threshold:.12});
+document.querySelectorAll(".rev").forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+"ms";io.observe(el)});
+// chispas del hero
+const ch=$("#chispas");for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent=["✦","✧","·"][i%3];s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*4}s;animation-duration:${2.5+Math.random()*3}s`;ch.appendChild(s)}
+// palabra que cambia
+const pal=["chapitas","estampados","regalos","recuerdos","detalles únicos"];let pi=0;
+if(!calm)setInterval(()=>{const r=$("#rot");r.classList.add("sale");setTimeout(()=>{pi=(pi+1)%pal.length;r.textContent=pal[pi];r.classList.remove("sale")},320)},2600);
+// barra de progreso, cabecera, botón subir
+const prog=$("#prog"),top=$("#top"),sube=$("#sube");
+const sc=()=>{const h=document.documentElement,y=scrollY,t=h.scrollHeight-innerHeight;prog.style.transform=`scaleX(${t>0?y/t:0})`;top.classList.toggle("peq",y>40);sube.hidden=y<700};
+addEventListener("scroll",sc,{passive:true});sc();sube.onclick=()=>scrollTo({top:0,behavior:calm?"auto":"smooth"});
+// parallax suave del isotipo y tarjetas que se inclinan
+if(!calm&&matchMedia("(hover:hover)").matches){
+  const iso=$("#iso");$("#inicio").addEventListener("mousemove",e=>{const x=(e.clientX/innerWidth-.5)*22,y=(e.clientY/innerHeight-.5)*16;iso.style.setProperty("--px",x+"px");iso.style.setProperty("--py",y+"px")});
+  document.querySelectorAll(".tilt").forEach(c=>{c.addEventListener("mousemove",e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(700px) rotateX(${-y*7}deg) rotateY(${x*9}deg) translateY(-4px)`});c.addEventListener("mouseleave",()=>{c.style.transform=""})})}
 </script>
 </body></html>

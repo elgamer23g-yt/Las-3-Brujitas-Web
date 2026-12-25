@@ -1,5 +1,4 @@
 // ESCÁNER DE CÓDIGOS, POR COBRAR, CATÁLOGO Y AGENDA DE FERIAS
-import { avisar, canales } from "../avisos.js";
 export function montaMas(C){
 const {store,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,get,CATS,agregaCarro,guardaProd}=C;
 let clientes=[],ferias=[];
@@ -140,12 +139,12 @@ const avisoLocal=async(t,cuerpo)=>{try{if(!("Notification" in window)||Notificat
 const estadoAviso=()=>{if(!window.isSecureContext){$("#avLocal").textContent="Requiere https: ahora estás en una dirección http";$("#avLocal").disabled=true;return}const p=("Notification" in window)?Notification.permission:"no";$("#avLocal").textContent=p==="granted"?"✅ Avisos de este dispositivo activados":p==="denied"?"Bloqueados en este navegador (actívalos en los ajustes del sitio)":p==="no"?"Este navegador no permite notificaciones":"Activar avisos en este dispositivo";$("#avLocal").disabled=p==="granted"||p==="no"};
 $("#avLocal").onclick=async()=>{const p=await Notification.requestPermission();estadoAviso();if(p==="granted"){await avisoLocal("Avisos activados","Te avisaremos de las nuevas solicitudes mientras la app esté abierta.");toast("Avisos activados")}};
 estadoAviso();
-const cs=canales();$("#avCanales").textContent=cs.length?"Canales activos: "+cs.join(", "):"Aún no hay ningún canal configurado en contacto.js (Telegram o WhatsApp con CallMeBot).";
-$("#avTest").hidden=!cs.length;
-$("#avTest").onclick=async()=>{const r=await avisar({titulo:"Aviso de prueba",resumen:"Si ves esto, los avisos funcionan ✅"});const mal=r.filter(x=>!x.ok);
-  toast(mal.length?"Falló: "+mal.map(x=>x.canal+" ("+x.error+")").join("; "):"Aviso enviado por "+r.map(x=>x.canal).join(" y ")+". Revisa tu celular",!!mal.length)};
 $("#avisoCard").hidden=false;
 
+// instalar como app
+let instEv=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("#instCard").hidden=false});
+$("#instBtn").onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$("#instCard").hidden=true};
+addEventListener("appinstalled",()=>{$("#instCard").hidden=true;toast("App instalada ✅")});
 const refresca=()=>{pintaCobrar();pintaAgenda();badges()};
 let ini=false;
 return {ferias:()=>ferias,r:()=>{if(ini)refresca()},

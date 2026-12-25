@@ -4,6 +4,8 @@
 <meta name="theme-color" content="#4A2C7A">
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="../assets/isotipo-redondo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/app-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="estilos.css?v=24">
 </head><body>
@@ -222,6 +224,7 @@
     <div class="row"><input id="uMail" type="email" placeholder="correo@ejemplo.cl" style="flex:1 1 100%"></div>
     <div class="row" style="margin-top:8px"><select id="uRol"><option value="vendedor">Vendedor (vende, cotiza, caja)</option><option value="dueno">Dueña (todo)</option></select><button class="btn g" id="uAdd">Guardar</button></div></div>
   <div id="uLista"></div>
+  <div class="card" id="instCard" hidden><h2 class="tit" style="margin-top:0">Instalar como app</h2><p class="mut" style="margin:0 0 10px">Ábrela desde un ícono en tu pantalla de inicio, sin barra del navegador.</p><button class="btn g" id="instBtn">Instalar app</button></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Respaldo</h2>
     <p class="mut" style="margin:0 0 10px">Descarga todos tus datos (ventas, productos, cotizaciones, clientes…) para guardarlos o enviarlos al contador.</p>
     <div class="row"><button class="btn g" id="bkXlsx" style="flex:1">Descargar Excel</button><button class="btn s" id="bkJson">Respaldo JSON</button></div></div>
@@ -249,8 +252,7 @@
   <div class="card" id="avisoCard" hidden><h2 class="tit" style="margin-top:0">Avisos</h2>
     <p class="mut" style="margin:0 0 8px"><b>En este dispositivo:</b> te avisa con una notificación mientras la app esté abierta (también en segundo plano).</p>
     <button class="btn g" id="avLocal">Activar avisos en este dispositivo</button>
-    <p class="mut" style="margin:16px 0 8px"><b>Con la app cerrada:</b> un mensaje a tu Telegram o WhatsApp cuando llega una solicitud.</p>
-    <p class="mut" id="avCanales" style="margin:0 0 10px"></p><button class="btn s" id="avTest">Enviar aviso de prueba</button></div>
+    </div>
 </section>
 </main>
 
