@@ -26,7 +26,7 @@ function escanea({titulo,ayuda,continuo,onCode}){
   $("#scMan").onkeydown=e=>{if(e.key==="Enter")$("#scOk").click()};
   (async()=>{
     try{
-      if(!navigator.mediaDevices?.getUserMedia)throw new Error("sin cámara");
+      if(!window.isSecureContext)throw new Error("la página está en http; la cámara exige https");if(!navigator.mediaDevices?.getUserMedia)throw new Error("sin cámara");
       stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
       const v=$("#scV");v.srcObject=stream;await v.play();
       if("BarcodeDetector" in window){
@@ -140,7 +140,7 @@ const avisoLocal=async(t,cuerpo)=>{try{if(!("Notification" in window)||Notificat
 const pingNtfy=async(titulo,msg)=>{const u="https://ntfy.sh/"+encodeURIComponent(CONTACTO.ntfy);
   try{const r=await fetch(u,{method:"POST",body:msg,headers:{Title:titulo,Click:location.origin+"/trabajadores/",Tags:"sparkles"}});if(r.ok)return true}catch(e){}
   try{await fetch(u,{method:"POST",body:titulo+": "+msg,mode:"no-cors"});return true}catch(e){return false}};
-const estadoAviso=()=>{const p=("Notification" in window)?Notification.permission:"no";$("#avLocal").textContent=p==="granted"?"✅ Avisos de este dispositivo activados":p==="denied"?"Bloqueados en este navegador (actívalos en los ajustes del sitio)":p==="no"?"Este navegador no permite notificaciones":"Activar avisos en este dispositivo";$("#avLocal").disabled=p==="granted"||p==="no"};
+const estadoAviso=()=>{if(!window.isSecureContext){$("#avLocal").textContent="Requiere https: ahora estás en una dirección http";$("#avLocal").disabled=true;return}const p=("Notification" in window)?Notification.permission:"no";$("#avLocal").textContent=p==="granted"?"✅ Avisos de este dispositivo activados":p==="denied"?"Bloqueados en este navegador (actívalos en los ajustes del sitio)":p==="no"?"Este navegador no permite notificaciones":"Activar avisos en este dispositivo";$("#avLocal").disabled=p==="granted"||p==="no"};
 $("#avLocal").onclick=async()=>{const p=await Notification.requestPermission();estadoAviso();if(p==="granted"){await avisoLocal("Avisos activados","Te avisaremos de las nuevas solicitudes mientras la app esté abierta.");toast("Avisos activados")}};
 estadoAviso();
 if(CONTACTO.ntfy){$("#avTema").textContent=CONTACTO.ntfy;

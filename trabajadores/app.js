@@ -1,7 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=22";
-import { montaExtra } from "./extra.js?v=22";
-import { montaMas } from "./mas.js?v=22";
+import { firebaseConfig as FIREBASE } from "./config.js?v=23";
+import { montaExtra } from "./extra.js?v=23";
+import { montaMas } from "./mas.js?v=23";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];

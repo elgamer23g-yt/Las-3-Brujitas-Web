@@ -21,7 +21,7 @@ input{width:100%;font:500 16px "DM Sans",system-ui,sans-serif;padding:12px 14px;
 <div class="banda"><i style="background:#4A2C7A"></i><i style="background:#F59A23"></i><i style="background:#3E9B6E"></i><i style="background:#8B6BC7"></i><i style="background:#E8588F"></i></div>
 <main><div class="caja" id="c"><img src="../assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div id="v"><p>Un momento…</p></div></div></main>
 <script type="module">
-import { firebaseConfig as F } from "./config.js?v=22";
+import { firebaseConfig as F } from "./config.js?v=23";
 const $=s=>document.querySelector(s),V=$("#v"),q=new URLSearchParams(location.search),mode=q.get("mode"),code=q.get("oobCode");
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const MSG={"auth/expired-action-code":"Este enlace ya venció. Pide uno nuevo desde «¿Olvidaste tu contraseña?».","auth/invalid-action-code":"Este enlace ya se usó o no es válido. Pide uno nuevo.","auth/user-disabled":"Esta cuenta está deshabilitada. Habla con quien administra el sistema.","auth/user-not-found":"No encontramos esa cuenta.","auth/weak-password":"La contraseña es muy débil: usa al menos 6 caracteres.","auth/network-request-failed":"Sin conexión. Revisa tu internet e inténtalo de nuevo."};
