@@ -5,5 +5,8 @@ export const CONTACTO = {
   correo: "lastrebrujitas.spa",        // Ej: hola@lastresbrujitas.cl
   ubicacion: "Municipalidad de Codegua - Lunes a Viernes",     // Ej: Feria de ... (días y horario)
   horario: "Respondemos todos los días",        // Ej: Respondemos de lunes a sábado
-  ntfy: "brujitas-4a42ff5f08c2"      // tema para avisos al celular (app ntfy)
+  // ---- AVISOS CUANDO LLEGA UNA SOLICITUD (llena el canal que prefieras; el resto déjalo vacío) ----
+  telegram: { token: "", chat: "" },        // Telegram: token del bot (@BotFather) y tu chat id
+  callmebot: { phone: "", apikey: "" },     // WhatsApp con CallMeBot: tu número y la apikey que te envía
+  ntfy: ""                                  // opcional: tema de la app ntfy
 };

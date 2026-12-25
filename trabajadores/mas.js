@@ -1,5 +1,5 @@
 // ESCÁNER DE CÓDIGOS, POR COBRAR, CATÁLOGO Y AGENDA DE FERIAS
-import { CONTACTO } from "../contacto.js";
+import { avisar, canales } from "../avisos.js";
 export function montaMas(C){
 const {store,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,get,CATS,agregaCarro,guardaProd}=C;
 let clientes=[],ferias=[];
@@ -137,15 +137,13 @@ let swReg=null;
 if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(e=>console.warn("sw",e));
 const avisoLocal=async(t,cuerpo)=>{try{if(!("Notification" in window)||Notification.permission!=="granted")return false;
   const r=swReg||await navigator.serviceWorker.ready;await r.showNotification(t,{body:cuerpo,icon:"../assets/isotipo-redondo.svg",badge:"../assets/isotipo-redondo.svg",tag:"solicitud",renotify:true});return true}catch(e){console.warn("notif",e);return false}};
-const pingNtfy=async(titulo,msg)=>{const u="https://ntfy.sh/"+encodeURIComponent(CONTACTO.ntfy);
-  try{const r=await fetch(u,{method:"POST",body:msg,headers:{Title:titulo,Click:location.origin+"/trabajadores/",Tags:"sparkles"}});if(r.ok)return true}catch(e){}
-  try{await fetch(u,{method:"POST",body:titulo+": "+msg,mode:"no-cors"});return true}catch(e){return false}};
 const estadoAviso=()=>{if(!window.isSecureContext){$("#avLocal").textContent="Requiere https: ahora estás en una dirección http";$("#avLocal").disabled=true;return}const p=("Notification" in window)?Notification.permission:"no";$("#avLocal").textContent=p==="granted"?"✅ Avisos de este dispositivo activados":p==="denied"?"Bloqueados en este navegador (actívalos en los ajustes del sitio)":p==="no"?"Este navegador no permite notificaciones":"Activar avisos en este dispositivo";$("#avLocal").disabled=p==="granted"||p==="no"};
 $("#avLocal").onclick=async()=>{const p=await Notification.requestPermission();estadoAviso();if(p==="granted"){await avisoLocal("Avisos activados","Te avisaremos de las nuevas solicitudes mientras la app esté abierta.");toast("Avisos activados")}};
 estadoAviso();
-if(CONTACTO.ntfy){$("#avTema").textContent=CONTACTO.ntfy;
-  $("#avTest").onclick=async()=>{const ok=await pingNtfy("Aviso de prueba","Si ves esto, las notificaciones funcionan ✅");toast(ok?"Aviso enviado. Revisa la app ntfy de tu celular":"No se pudo contactar ntfy.sh desde este navegador/red. Prueba abrir https://ntfy.sh en este mismo equipo.",!ok)}}
-else $("#avNtfy").hidden=true;
+const cs=canales();$("#avCanales").textContent=cs.length?"Canales activos: "+cs.join(", "):"Aún no hay ningún canal configurado en contacto.js (Telegram o WhatsApp con CallMeBot).";
+$("#avTest").hidden=!cs.length;
+$("#avTest").onclick=async()=>{const r=await avisar({titulo:"Aviso de prueba",resumen:"Si ves esto, los avisos funcionan ✅"});const mal=r.filter(x=>!x.ok);
+  toast(mal.length?"Falló: "+mal.map(x=>x.canal+" ("+x.error+")").join("; "):"Aviso enviado por "+r.map(x=>x.canal).join(" y ")+". Revisa tu celular",!!mal.length)};
 $("#avisoCard").hidden=false;
 
 const refresca=()=>{pintaCobrar();pintaAgenda();badges()};
