@@ -1,7 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=20";
-import { montaExtra } from "./extra.js?v=20";
-import { montaMas } from "./mas.js?v=20";
+import { firebaseConfig as FIREBASE } from "./config.js?v=21";
+import { montaExtra } from "./extra.js?v=21";
+import { montaMas } from "./mas.js?v=21";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -309,7 +309,7 @@ function guardaCot(){
 
 // ---- documento imprimible genérico (cotización, orden de compra, contratos, recibos) ----
 const lin=a=>a.filter(Boolean).join(" · ");
-const BANDA='<svg class="cz-band" viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="1" fill="#4A2C7A"/><rect x="1" width="1" height="1" fill="#F59A23"/><rect x="2" width="1" height="1" fill="#3E9B6E"/><rect x="3" width="1" height="1" fill="#8B6BC7"/><rect x="4" width="1" height="1" fill="#E8588F"/></svg>';
+const BANDA='<div class="cz-band"><i style="background:#4A2C7A"></i><i style="background:#F59A23"></i><i style="background:#3E9B6E"></i><i style="background:#8B6BC7"></i><i style="background:#E8588F"></i></div>';
 const bloque=(lab,nom,datos,cls="")=>`<div class="cz-cliente ${cls}"><span class="cz-lab">${esc(lab)}</span><p class="cz-nom">${esc(nom||"—")}</p>${datos.filter(Boolean).map(t=>`<p class="cz-dat">${esc(t)}</p>`).join("")}</div>`;
 const datosEmisor=()=>[lin([empresa.rut&&"RUT "+empresa.rut,empresa.giro]),lin([empresa.tel&&"Tel. "+empresa.tel,empresa.mail]),lin([empresa.ig,empresa.dir])].filter(Boolean);
 const bloqueEmisor=(lab="Emitido por")=>bloque(lab,"Las Tres Brujitas SpA",datosEmisor(),"cz-yo");
@@ -319,13 +319,26 @@ function docHTML({titulo,meta=[],cuerpo,pie}){
 const tablaDoc=(lineas,labPrecio="Precio unit.")=>`<table class="cz-t"><thead><tr><th>Descripción</th><th class="n">Cant.</th><th class="n">${labPrecio}</th><th class="n">Subtotal</th></tr></thead><tbody>${lineas.map(l=>`<tr><td>${esc(l.desc)}</td><td class="n">${l.n}</td><td class="n">${money(l.precio)}</td><td class="n">${money(l.n*l.precio)}</td></tr>`).join("")}</tbody></table>`;
 const sumasDoc=q=>`<div class="cz-sum">${q.desc?`<p>Subtotal: ${money(q.sub)}</p><p>Descuento: −${money(q.desc)}</p>`:""}<p class="cz-total">TOTAL: ${money(q.total)}</p></div>`;
 const notasDoc=(t,lab="Notas")=>t?`<p class="cz-not"><b>${lab}:</b> ${esc(t)}</p>`:"";
-function imprimeHTML(html,nombre){
-  $("#cotiz").innerHTML=html;const t0=document.title;
-  document.title=String(nombre||"Documento").replace(/[\\/:*?"<>|]/g,"");   // Chrome usa el título como nombre del PDF
-  addEventListener("afterprint",()=>{document.title=t0},{once:true});
-  const imgs=[...document.querySelectorAll("#cotiz img")];
-  const listo=Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=i.onerror=r})));
-  Promise.race([listo,new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>print(),100))}
+const cargaH2P=()=>window.html2pdf?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";s.onload=ok;s.onerror=()=>mal(new Error("html2pdf"));document.head.appendChild(s)});
+const esperaImgs=async el=>{const imgs=[...el.querySelectorAll("img")];await Promise.race([Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?1:new Promise(r=>{i.onload=i.onerror=r}))),new Promise(r=>setTimeout(r,2500))]);try{await document.fonts.ready}catch(e){}};
+// los SVG sin tamaño propio salen mal en la captura: se convierten a PNG antes
+const rasteriza=async el=>{for(const i of el.querySelectorAll('img[src$=".svg"]')){try{const im=new Image();im.src=i.src;await im.decode();const r=(im.naturalHeight||130)/(im.naturalWidth||540)||.24,W=1200,c=document.createElement("canvas");c.width=W;c.height=Math.round(W*r);c.getContext("2d").drawImage(im,0,0,c.width,c.height);i.src=c.toDataURL("image/png")}catch(e){console.warn("logo",e)}}};
+// genera y DESCARGA el PDF (si falla la librería, abre el diálogo de impresión)
+async function imprimeHTML(html,nombre){
+  const limpio=String(nombre||"Documento").replace(/[\\/:*?"<>|]/g,"").trim();
+  $("#cotiz").innerHTML=html;
+  const caja=document.createElement("div");caja.style.cssText="position:fixed;left:-12000px;top:0;width:210mm";
+  const w=document.createElement("div");w.id="cotiz";w.className="capt";w.innerHTML=html;caja.appendChild(w);document.body.appendChild(caja);
+  toast("Generando PDF…");
+  try{
+    await cargaH2P();await esperaImgs(w);await rasteriza(w);
+    await html2pdf().set({margin:0,filename:limpio+".pdf",image:{type:"jpeg",quality:.96},html2canvas:{scale:2,useCORS:true,backgroundColor:"#fff",scrollX:0,scrollY:0,windowWidth:794},
+      jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["tr",".cz-firmas",".cz-partes",".cz-sum",".cz-not","h3.cz-cat",".cat-item",".cat-hd"]}}).from(w).save();
+    toast("PDF descargado ✅");
+  }catch(e){
+    console.error(e);toast("No pude crear el PDF; abro la impresión",true);
+    const t0=document.title;document.title=limpio;addEventListener("afterprint",()=>{document.title=t0},{once:true});setTimeout(()=>print(),200);
+  }finally{caja.remove()}}
 function armaDoc(q){
   const val=new Date(q.t+(q.validez||7)*864e5);
   return docHTML({titulo:"COTIZACIÓN",meta:["N° "+q.num,"Fecha: "+fecha(new Date(q.t)),"Válida hasta: "+fecha(val)],
@@ -373,7 +386,7 @@ const cotizarA=c=>{vaciaCot();$("#cCli").value=c.nombre||"";$("#cRut").value=c.r
 const X=montaExtra({store,auth,AU,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lsG,lin,bloque,bloqueEmisor,docHTML,tablaDoc,sumasDoc,notasDoc,imprimeHTML,cotizarA,
   empresa:()=>empresa,get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones,ferias:M.ferias()})[n]||[],setPedido:o=>store.save("pedidos",o),guardaProd:p=>store.save("productos",p),PIE});
 
-const M=montaMas({store,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,PIE,CATS,
+const M=montaMas({store,cotizarA,empresa:()=>empresa,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,PIE,CATS,
   get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],agregaCarro:id=>{cart[id]=(cart[id]||0)+1;pintaBotones()},cartN:id=>cart[id]||0,editId:()=>editId,guardaProd:p=>store.save("productos",p)});
 
 // ---------- inicio (con acceso si hay Firebase) ----------

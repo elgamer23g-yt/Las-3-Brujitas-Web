@@ -229,7 +229,7 @@ function pintaUsers(){
   $$("[data-ux]").forEach(b=>b.onclick=()=>{if(confirm("¿Quitar este usuario de la lista? Volverá a tener acceso completo."))store.del("usuarios",b.dataset.ux)})}
 $("#uAdd").onclick=()=>{const m=$("#uMail").value.trim().toLowerCase();if(!/.+@.+\..+/.test(m))return toast("Escribe el correo completo",true);if(m===mail())return toast("No puedes cambiar tu propio rol",true);
   store.save("usuarios",{id:m,rol:$("#uRol").value});$("#uMail").value="";toast("Guardado")};
-const COLS=["productos","ventas","gastos","pedidos","cotizaciones","clientes","proveedores","ordenes","documentos","cierres","usuarios","ferias"];
+const COLS=["productos","ventas","gastos","pedidos","cotizaciones","clientes","proveedores","ordenes","documentos","cierres","usuarios","ferias","solicitudes"];
 const datosDe=n=>({clientes,proveedores,ordenes,documentos,cierres,usuarios}[n])||get(n);
 const plano=o=>{const r={};for(const k in o){const v=o[k];r[k]=v&&typeof v==="object"?JSON.stringify(v):(k==="t"&&typeof v==="number"?new Date(v).toLocaleString("es-CL"):v)}return r};
 const baja=(blob,nombre)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};

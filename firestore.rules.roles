@@ -9,10 +9,20 @@ service cloud.firestore {
     function logeado() { return request.auth != null; }
     function ficha() { return /databases/$(database)/documents/usuarios/$(request.auth.token.email); }
     function esVendedor() { return exists(ficha()) && get(ficha()).data.rol == 'vendedor'; }
+    // El formulario del sitio público puede CREAR solicitudes (sin iniciar sesión), con datos acotados.
+    match /solicitudes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombre','contacto','servicio','cantidad','mensaje','t','estado','origen'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 100
+        && request.resource.data.contacto is string && request.resource.data.contacto.size() > 0 && request.resource.data.contacto.size() <= 120
+        && request.resource.data.servicio is string && request.resource.data.servicio.size() <= 80
+        && request.resource.data.cantidad is string && request.resource.data.cantidad.size() <= 30
+        && request.resource.data.mensaje is string && request.resource.data.mensaje.size() <= 1500
+        && request.resource.data.estado == 'Nueva' && request.resource.data.t is number;
+    }
     match /{col}/{id} {
       allow read: if logeado();
       allow write: if logeado() && (!esVendedor() ||
-        col in ['ventas','productos','pedidos','cotizaciones','clientes','cierres','diagnostico']);
+        col in ['ventas','productos','pedidos','cotizaciones','clientes','cierres','solicitudes','diagnostico']);
     }
   }
 }

@@ -1,7 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Solo pueden leer y escribir las personas que iniciaron sesión con un usuario creado en Authentication.
+    // El formulario del sitio público puede CREAR solicitudes (sin iniciar sesión), con datos acotados.
+    match /solicitudes/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['nombre','contacto','servicio','cantidad','mensaje','t','estado','origen'])
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 100
+        && request.resource.data.contacto is string && request.resource.data.contacto.size() > 0 && request.resource.data.contacto.size() <= 120
+        && request.resource.data.servicio is string && request.resource.data.servicio.size() <= 80
+        && request.resource.data.cantidad is string && request.resource.data.cantidad.size() <= 30
+        && request.resource.data.mensaje is string && request.resource.data.mensaje.size() <= 1500
+        && request.resource.data.estado == 'Nueva' && request.resource.data.t is number;
+    }
     match /{document=**} {
       allow read, write: if request.auth != null;
     }

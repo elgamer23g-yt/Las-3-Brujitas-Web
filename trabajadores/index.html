@@ -5,7 +5,7 @@
 <title>Ventas · Las Tres Brujitas</title>
 <link rel="icon" href="../assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=20">
+<link rel="stylesheet" href="estilos.css?v=21">
 </head><body>
 <div id="splash"><img src="../assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div class="splash-bar"><i></i></div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("out")},1500)</script>
@@ -33,6 +33,7 @@
   <button data-t="vender" class="on">Vender</button>
   <button data-t="hoy">Hoy</button>
   <button data-t="pedidos">Pedidos <i id="bPed" hidden></i></button>
+  <button data-t="solicitudes">Solicitudes web <i id="bSol" hidden></i></button>
   <button data-t="cobrar">Por cobrar</button>
   <button data-t="caja">Cierre de caja</button>
   <p class="ngrp">Documentos</p>
@@ -100,7 +101,7 @@
     <div class="row" style="margin-top:8px"><input id="cLn" type="number" inputmode="numeric" value="1" style="flex:none;width:86px" aria-label="Cantidad"><input id="cLp" type="number" inputmode="numeric" placeholder="Precio c/u" style="flex:1"><button class="btn g" id="cAddL">Agregar</button></div></div>
   <div id="cLineas"></div>
   <div class="card"><div class="row"><input id="cDes" type="number" inputmode="numeric" placeholder="Descuento $ (opcional)"><div class="ctot">Total <b id="cTot">$0</b></div></div>
-    <div class="row" style="margin-top:12px"><button class="btn g" id="cPrint" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="cWsp" style="flex:1">WhatsApp</button><button class="btn s" id="cGuarda">Guardar</button><button class="btn s" id="cLimpia">Vaciar</button></div></div>
+    <div class="row" style="margin-top:12px"><button class="btn g" id="cPrint" style="flex:2">Descargar PDF</button><button class="btn s" id="cWsp" style="flex:1">WhatsApp</button><button class="btn s" id="cGuarda">Guardar</button><button class="btn s" id="cLimpia">Vaciar</button></div></div>
 </div>
   <div id="cReg" hidden>
     <div class="kpis dos"><div><span id="kPend">$0</span><small id="kPendT">Pendientes</small></div><div><span id="kAcep">$0</span><small id="kAcepT">Aceptadas</small></div></div>
@@ -166,7 +167,7 @@
       <div class="row" style="margin-top:8px"><input id="oLn" type="number" inputmode="numeric" value="1" style="flex:none;width:86px" aria-label="Cantidad"><input id="oLp" type="number" inputmode="numeric" placeholder="Costo c/u" style="flex:1"><button class="btn g" id="oAddL">Agregar</button></div></div>
     <div id="oLineas"></div>
     <div class="card"><div class="ctot">Total <b id="oTot">$0</b></div>
-      <div class="row" style="margin-top:12px"><button class="btn g" id="oPrint" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="oGuarda">Guardar</button><button class="btn s" id="oVacia">Vaciar</button></div></div>
+      <div class="row" style="margin-top:12px"><button class="btn g" id="oPrint" style="flex:2">Descargar PDF</button><button class="btn s" id="oGuarda">Guardar</button><button class="btn s" id="oVacia">Vaciar</button></div></div>
   </div>
   <div data-p="reg" hidden>
     <div class="kpis dos"><div><span id="oKpend">$0</span><small>Por recibir (pedidas)</small></div><div><span id="oKn">—</span><small>Al marcar «Recibida» se suma el stock</small></div></div>
@@ -195,7 +196,7 @@
     <p class="alerta" id="dEdit" hidden></p>
     <p class="mut" style="margin:10px 0">Son borradores tipo. En contratos de montos altos o arriendos largos conviene que un abogado los revise antes de firmar.</p>
     <div class="card"><select id="dTipo" class="full"></select><div id="dCampos" class="campos"></div>
-      <div class="row" style="margin-top:14px"><button class="btn g" id="dPdf" style="flex:2">Imprimir / guardar PDF</button><button class="btn s" id="dGuarda">Guardar</button><button class="btn s" id="dVacia">Limpiar</button></div></div>
+      <div class="row" style="margin-top:14px"><button class="btn g" id="dPdf" style="flex:2">Descargar PDF</button><button class="btn s" id="dGuarda">Guardar</button><button class="btn s" id="dVacia">Limpiar</button></div></div>
   </div>
   <div data-p="reg" hidden><div id="dLista"></div></div>
 </section>
@@ -239,6 +240,16 @@
     <button class="btn g full" style="margin-top:10px" id="agOk">Agendar</button></div>
   <div id="agLista"></div>
 </section>
+
+<section id="solicitudes">
+  <p class="mut" style="margin:12px 0 0">Aquí llegan las solicitudes que se envían desde el sitio web.</p>
+  <div class="chips row" id="soFiltro"><button data-sf="Nueva" class="on">Nuevas</button><button data-sf="Todas">Todas</button></div>
+  <div id="soLista"></div>
+  <div class="card" id="avisoCard" hidden><h2 class="tit" style="margin-top:0">Avisos en el celular</h2>
+    <p class="mut" style="margin:0 0 8px">1) Instala la app gratuita <b>ntfy</b> (Android o iPhone). 2) Toca «+» y suscríbete al tema:</p>
+    <p style="margin:0 0 10px"><b id="avTema" style="user-select:all;word-break:break-all"></b></p>
+    <button class="btn s" id="avTest">Enviar aviso de prueba</button></div>
+</section>
 </main>
 
 <div class="bar" id="bar" hidden>
@@ -256,5 +267,5 @@
 <div id="toast"></div>
 <datalist id="dlCli"></datalist><datalist id="dlProv"></datalist>
 <div id="cotiz"></div>
-<script type="module" src="app.js?v=20"></script>
+<script type="module" src="app.js?v=21"></script>
 </body></html>

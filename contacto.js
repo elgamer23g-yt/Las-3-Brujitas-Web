@@ -4,5 +4,6 @@ export const CONTACTO = {
   instagram: "@lastresbrujitas.spa",     // sin @. Ej: las3brujitas
   correo: "lastrebrujitas.spa",        // Ej: hola@lastresbrujitas.cl
   ubicacion: "Municipalidad de Codegua - Lunes a Viernes",     // Ej: Feria de ... (días y horario)
-  horario: "Respondemos todos los días"        // Ej: Respondemos de lunes a sábado
+  horario: "Respondemos todos los días",        // Ej: Respondemos de lunes a sábado
+  ntfy: "brujitas-4a42ff5f08c2"      // tema para avisos al celular (app ntfy)
 };

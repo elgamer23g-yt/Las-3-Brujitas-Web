@@ -168,7 +168,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 4px;b
 #cotiz .cz-pie{margin-top:30px;padding-top:10px;border-top:1px solid #E9E0CF;font-size:12px;color:#7A6F8C;text-align:center}
 
 /* franjas de colores de esquina a esquina (como el membrete del manual) */
-#cotiz .cz-band{display:block;width:100%;height:8mm}
+#cotiz .cz-band{display:flex;width:100%;height:8mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cz-band i{flex:1;display:block}
 #cotiz .wz{width:100%;border-collapse:collapse}
 #cotiz .wz>thead>tr>td,#cotiz .wz>tbody>tr>td,#cotiz .wz>tfoot>tr>td{padding:0 14mm;border:0}
 #cotiz .wz .sp{height:9mm}
@@ -267,3 +267,15 @@ textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
 .mira{position:absolute;inset:28% 8%;border:3px solid #F59A23;border-radius:12px;box-shadow:0 0 0 999px #0005;pointer-events:none}
 #cotiz h3.cz-cat{font:800 15px var(--ft);color:#4A2C7A;margin:18px 0 4px;padding-bottom:3px;border-bottom:2px solid var(--c,#F59A23);break-after:avoid}
 #cotiz .cz-cp td{padding:6px 8px}#cotiz .cz-cp tr{break-inside:avoid}
+
+/* PDF directo (captura fuera de pantalla) */
+.capt{display:block!important;width:210mm;background:#fff;color:#1F1830;font:14px/1.45 var(--fx)}
+/* catálogo */
+#cotiz .cat-hero{background:#4A2C7A;color:#fff;border-radius:14px;padding:16px 20px;margin:16px 0 6px}
+#cotiz .cat-hero b{display:block;font:800 20px var(--ft)}#cotiz .cat-hero span{font-size:12.5px;opacity:.9}
+#cotiz .cat-hd{display:flex;align-items:center;justify-content:space-between;background:var(--c,#4A2C7A);color:#fff;border-radius:10px;padding:7px 14px;margin:18px 0 6px;font:800 16px var(--ft)}
+#cotiz .cat-hd small{font:600 11px var(--fx);opacity:.9}
+#cotiz .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+#cotiz .cat-item{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 2px;border-bottom:1px dotted #CFC4E0;font-size:13px}
+#cotiz .cat-item b{font:800 14px var(--ft);color:var(--c,#4A2C7A);white-space:nowrap}
+#cotiz .cat-fin{margin-top:22px;text-align:center;font:700 13px var(--ft);color:#4A2C7A;background:#FFF3DD;border-radius:12px;padding:10px}

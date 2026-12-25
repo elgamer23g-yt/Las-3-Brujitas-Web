@@ -1,4 +1,5 @@
 // ESCÁNER DE CÓDIGOS, POR COBRAR, CATÁLOGO Y AGENDA DE FERIAS
+import { CONTACTO } from "../contacto.js";
 export function montaMas(C){
 const {store,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,get,CATS,agregaCarro,guardaProd}=C;
 let clientes=[],ferias=[];
@@ -88,8 +89,11 @@ function pintaCobrar(){
 // ================= CATÁLOGO DE PRECIOS =================
 const catProds=()=>{const solo=$("#catSolo").checked;return Object.keys(CATS).map(c=>[c,get("productos").filter(p=>(p.cat||"Otros")===c&&(!solo||!tieneStock(p)||p.stock>0)).sort((a,b)=>a.nombre.localeCompare(b.nombre))]).filter(([,l])=>l.length)};
 $("#catPdf").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay productos para el catálogo",true);
-  imprimeHTML(docHTML({titulo:"CATÁLOGO DE PRECIOS",meta:["Actualizado: "+fecha(new Date())],pie:C.PIE+"<br>Precios sujetos a cambio sin previo aviso.",
-    cuerpo:g.map(([c,l])=>`<h3 class="cz-cat" style="--c:${CATS[c]}">${esc(c)}</h3><table class="cz-t cz-cp"><tbody>${l.map(p=>`<tr><td>${esc(p.nombre)}</td><td class="n">${money(p.precio)}</td></tr>`).join("")}</tbody></table>`).join("")}),"Catálogo de precios "+dia(ahora()))};
+  const e=C.empresa(),n=g.reduce((s,[,l])=>s+l.length,0),cont=lin([e.tel&&"Tel. "+e.tel,e.ig,e.mail]);
+  imprimeHTML(docHTML({titulo:"CATÁLOGO",meta:["Precios al "+fecha(new Date())],pie:C.PIE+"<br>Precios sujetos a cambio sin previo aviso.",
+    cuerpo:`<div class="cat-hero"><b>Chapitas, estampados, papelería y bazar</b><span>${n} productos · pregunta por tu pedido personalizado</span></div>`+
+      g.map(([c,l])=>`<div class="cat-hd" style="--c:${CATS[c]}"><span>${esc(c)}</span><small>${l.length} producto${l.length===1?"":"s"}</small></div><div class="cat-grid" style="--c:${CATS[c]}">${l.map(p=>`<div class="cat-item"><span>${esc(p.nombre)}</span><b>${money(p.precio)}</b></div>`).join("")}</div>`).join("")+
+      (cont?`<div class="cat-fin">Pedidos y consultas · ${esc(cont)}</div>`:"")}),"Catálogo Las Tres Brujitas "+dia(ahora()))};
 $("#catWsp").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay productos para el catálogo",true);
   const t="*Catálogo · Las Tres Brujitas* 🧙‍♀️\n"+g.map(([c,l])=>"\n*"+c+"*\n"+l.map(p=>"• "+p.nombre+" — "+money(p.precio)).join("\n")).join("\n")+"\n\n¡Pregunta por tu pedido personalizado!";
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")};
@@ -106,8 +110,35 @@ function pintaAgenda(){
   $("#agLista").innerHTML=(prox.length?`<h2 class="tit">Próximas</h2>`+prox.map(fila).join(""):"")+(pas.length?`<h2 class="tit">Pasadas</h2>`+pas.map(fila).join(""):"")||vacio("Agenda tus ferias para ver cuánto vendes en cada una.");
   $$("[data-fx]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar esta feria?"))store.del("ferias",b.dataset.fx)})}
 
-const refresca=()=>{pintaCobrar();pintaAgenda()};
+
+// ================= SOLICITUDES DEL SITIO WEB =================
+let solic=[],soF="Nueva",soInit=false;
+const esMail=s=>/@/.test(s||"");
+$$("#soFiltro button").forEach(b=>b.onclick=()=>{soF=b.dataset.sf;$$("#soFiltro button").forEach(x=>x.classList.toggle("on",x===b));pintaSol()});
+function badges(){const nu=solic.filter(s=>s.estado==="Nueva").length,pe=get("pedidos").filter(p=>p.estado!=="Entregado").length;
+  $("#bSol").textContent=nu;$("#bSol").hidden=!nu;$("#bMenu").textContent=nu+pe;$("#bMenu").hidden=!(nu+pe)}
+function pintaSol(){
+  const l=[...solic].sort((a,b)=>b.t-a.t).filter(s=>soF==="Todas"||s.estado===soF),cls={Nueva:"ep",Contactada:"ea",Cotizada:"ea",Cerrada:"er"};
+  $("#soLista").innerHTML=l.map(s=>`<div class="card ${s.estado==="Nueva"?"nuevo":""}"><div class="item"><div><b>${esc(s.nombre)}</b> · ${esc(s.servicio)}${s.cantidad?" · "+esc(s.cantidad)+" un.":""}<br><small>${new Date(s.t).toLocaleString("es-CL",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${esc(s.contacto)}</small>${s.mensaje?`<p style="margin:8px 0 0">${esc(s.mensaje)}</p>`:""}</div><button class="btn r" data-sx="${s.id}">✕</button></div>
+    <div class="chips est row" style="margin:10px 0 8px">${["Nueva","Contactada","Cotizada","Cerrada"].map(e=>`<button class="${cls[e]} ${s.estado===e?"on":""}" data-se="${s.id}|${e}">${e}</button>`).join("")}</div>
+    <div class="row"><button class="btn s mini" data-sr="${s.id}">Responder</button><button class="btn g mini" data-sc="${s.id}">Hacer cotización</button></div></div>`).join("")||vacio(soF==="Nueva"?"Sin solicitudes nuevas 🎉":"Aún no han llegado solicitudes.");
+  const f=id=>solic.find(x=>x.id===id),est=(s,e)=>store.save("solicitudes",{...s,estado:e});
+  $$("[data-se]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.se.split("|");est(f(id),e)});
+  $$("[data-sx]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar esta solicitud?"))store.del("solicitudes",b.dataset.sx)});
+  $$("[data-sr]").forEach(b=>b.onclick=()=>{const s=f(b.dataset.sr),t=`Hola ${s.nombre} 🧙‍♀️, te escribimos de Las Tres Brujitas por tu solicitud de ${s.servicio}. ¿Conversamos los detalles?`;
+    if(esMail(s.contacto))window.open("mailto:"+s.contacto+"?subject="+encodeURIComponent("Tu solicitud en Las Tres Brujitas")+"&body="+encodeURIComponent(t));
+    else window.open("https://wa.me/"+fono(s.contacto)+"?text="+encodeURIComponent(t),"_blank");
+    if(s.estado==="Nueva")est(s,"Contactada")});
+  $$("[data-sc]").forEach(b=>{b.onclick=()=>{const s=f(b.dataset.sc);C.cotizarA({nombre:s.nombre,tel:esMail(s.contacto)?"":s.contacto,mail:esMail(s.contacto)?s.contacto:""});
+    $("#cDesc").value=s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":"");if(s.estado==="Nueva"||s.estado==="Contactada")est(s,"Cotizada");toast("Cotización iniciada para "+s.nombre)}});
+  badges()}
+// avisos al celular (ntfy)
+if(CONTACTO.ntfy){$("#avisoCard").hidden=false;$("#avTema").textContent=CONTACTO.ntfy;
+  $("#avTest").onclick=async()=>{try{await fetch("https://ntfy.sh/",{method:"POST",body:JSON.stringify({topic:CONTACTO.ntfy,title:"Aviso de prueba",message:"Si ves esto, las notificaciones funcionan ✅",tags:["white_check_mark"]})});toast("Aviso enviado: revisa tu celular")}catch(e){toast("No se pudo enviar el aviso",true)}}}
+
+const refresca=()=>{pintaCobrar();pintaAgenda();badges()};
 let ini=false;
 return {ferias:()=>ferias,r:()=>{if(ini)refresca()},
-  iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});store.listen("ferias",a=>{ferias=a;refresca()})}}
+  iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});store.listen("ferias",a=>{ferias=a;refresca()});
+    store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>toast("📩 Nueva solicitud de "+s.nombre));solic=a;soInit=true;pintaSol()})}}
 }
