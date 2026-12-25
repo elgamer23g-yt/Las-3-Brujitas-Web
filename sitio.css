@@ -41,3 +41,6 @@ footer img{height:36px}footer a{color:#cfc6e0}
 .rev{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.rev.v{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
 @media(max-width:640px){.nav nav a:not(.btn){display:none}.hero{padding:44px 18px 60px}section{padding:44px 18px}}
+.cot .datos{grid-template-columns:1fr;gap:10px}
+@media(min-width:860px){.izq{position:sticky;top:84px}}
+.cot .dato{background:#fff}.cot .dato .i{background:var(--perg)}
