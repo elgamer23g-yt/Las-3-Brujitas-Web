@@ -1,7 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=24";
-import { montaExtra } from "./extra.js?v=24";
-import { montaMas } from "./mas.js?v=24";
+import { firebaseConfig as FIREBASE } from "./config.js?v=25";
+import { montaExtra } from "./extra.js?v=25";
+import { montaMas } from "./mas.js?v=25";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -160,6 +160,7 @@ async function registrar(items,pago,desc){
   for(const it of items){const p=prods.find(x=>x.id===it.pid);if(p&&tieneStock(p)){antes.push(p);await store.save("productos",{...p,stock:Math.max(0,p.stock-it.n)})}}
   cart={};pintaBotones();ultima={venta,antes};snack("✅ "+money(tot)+" · "+pago);
 }
+$("#snackBol").onclick=()=>{if(ultima)M.comprobante(ultima.venta)};
 $("#deshacer").onclick=async()=>{if(!ultima)return;await store.del("ventas",ultima.venta.id);for(const p of ultima.antes)await store.save("productos",p);ultima=null;$("#snack").hidden=true;toast("Venta deshecha")};
 $$("#bar [data-pago]").forEach(b=>b.onclick=()=>{const it=armaItems();if(it.length)registrar(it,b.dataset.pago,0)});
 // opciones extra: descuento y vuelto
@@ -190,7 +191,8 @@ function pintaHoy(){
   $("#progBar").style.width=meta?Math.min(100,tot/meta*100)+"%":"0";
   const bajos=prods.filter(p=>tieneStock(p)&&p.stock<=3);
   $("#alertas").innerHTML=bajos.length?`<div class="alerta">⚠️ Poco stock: ${bajos.map(p=>esc(p.nombre)+" ("+p.stock+")").join(", ")}</div>`:"";
-  $("#hLista").innerHTML=hoy.map(v=>`<div class="card item"><div><b>${new Date(v.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}</b> · ${esc(v.pago)}${v.desc?` · desc. ${money(v.desc)}`:""}<br><small>${v.items.map(i=>i.n+"× "+esc(i.nombre)).join(", ")}</small></div><div><b>${money(v.total)}</b> <button class="btn r" data-del="${v.id}">✕</button></div></div>`).join("")||"<p style='text-align:center;color:#7b6f90'>Sin ventas hoy todavía.</p>";
+  $("#hLista").innerHTML=hoy.map(v=>`<div class="card item"><div><b>${new Date(v.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"})}</b> · ${esc(v.pago)}${v.desc?` · desc. ${money(v.desc)}`:""}<br><small>${v.items.map(i=>i.n+"× "+esc(i.nombre)).join(", ")}</small></div><div><b>${money(v.total)}</b> <button class="btn s mini" data-vb="${v.id}" title="Comprobante">🧾</button> <button class="btn r" data-del="${v.id}">✕</button></div></div>`).join("")||"<p style='text-align:center;color:#7b6f90'>Sin ventas hoy todavía.</p>";
+  $$("[data-vb]").forEach(b=>b.onclick=()=>M.comprobante(ventas.find(x=>x.id===b.dataset.vb)));
   $$("[data-del]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar esta venta?"))store.del("ventas",b.dataset.del)});
 }
 $("#metaOk").onclick=()=>{localStorage.setItem("meta",+$("#metaIn").value||0);$("#metaIn").value="";pintaHoy();toast("Meta guardada")};
@@ -386,8 +388,8 @@ const cotizarA=c=>{vaciaCot();$("#cCli").value=c.nombre||"";$("#cRut").value=c.r
 const X=montaExtra({store,auth,AU,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lsG,lin,bloque,bloqueEmisor,docHTML,tablaDoc,sumasDoc,notasDoc,imprimeHTML,cotizarA,
   empresa:()=>empresa,get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones,ferias:M.ferias()})[n]||[],setPedido:o=>store.save("pedidos",o),guardaProd:p=>store.save("productos",p),PIE});
 
-const M=montaMas({store,cotizarA,empresa:()=>empresa,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,PIE,CATS,
-  get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],agregaCarro:id=>{cart[id]=(cart[id]||0)+1;pintaBotones()},cartN:id=>cart[id]||0,editId:()=>editId,guardaProd:p=>store.save("productos",p)});
+const M=montaMas({BANDA,bloqueEmisor,tablaDoc,sumasDoc,store,cotizarA,empresa:()=>empresa,$,$$,money,uid,dia,esc,toast,numTo,modal,cerrar,ir,fecha,lin,docHTML,imprimeHTML,PIE,CATS,
+  get:n=>({productos:prods,ventas,gastos,pedidos,cotizaciones})[n]||[],total:()=>armaItems().reduce((s,x)=>s+x.n*x.precio,0),registraTransfer:()=>{const it=armaItems();if(it.length)return registrar(it,"Transferencia",0)},agregaCarro:id=>{cart[id]=(cart[id]||0)+1;pintaBotones()},cartN:id=>cart[id]||0,editId:()=>editId,guardaProd:p=>store.save("productos",p)});
 
 // ---------- inicio (con acceso si hay Firebase) ----------
 let iniciado=false;

@@ -87,12 +87,27 @@ function pintaCobrar(){
 
 // ================= CATÁLOGO DE PRECIOS =================
 const catProds=()=>{const solo=$("#catSolo").checked;return Object.keys(CATS).map(c=>[c,get("productos").filter(p=>(p.cat||"Otros")===c&&(!solo||!tieneStock(p)||p.stock>0)).sort((a,b)=>a.nombre.localeCompare(b.nombre))]).filter(([,l])=>l.length)};
-$("#catPdf").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay productos para el catálogo",true);
+$("#catPdf").onclick=async()=>{const g=catProds();if(!g.length)return toast("No hay productos para el catálogo",true);
   const e=C.empresa(),n=g.reduce((s,[,l])=>s+l.length,0),cont=lin([e.tel&&"Tel. "+e.tel,e.ig,e.mail]);
-  imprimeHTML(docHTML({titulo:"CATÁLOGO",meta:["Precios al "+fecha(new Date())],pie:C.PIE+"<br>Precios sujetos a cambio sin previo aviso.",
-    cuerpo:`<div class="cat-hero"><b>Chapitas, estampados, papelería y bazar</b><span>${n} productos · pregunta por tu pedido personalizado</span></div>`+
-      g.map(([c,l])=>`<div class="cat-hd" style="--c:${CATS[c]}"><span>${esc(c)}</span><small>${l.length} producto${l.length===1?"":"s"}</small></div><div class="cat-grid" style="--c:${CATS[c]}">${l.map(p=>`<div class="cat-item"><span>${esc(p.nombre)}</span><b>${money(p.precio)}</b></div>`).join("")}</div>`).join("")+
-      (cont?`<div class="cat-fin">Pedidos y consultas · ${esc(cont)}</div>`:"")}),"Catálogo Las Tres Brujitas "+dia(ahora()))};
+  const bl=[`<div class="cat-hero"><b>Chapitas, estampados, papelería y bazar</b><span>${n} productos · pregunta por tu pedido personalizado</span></div>`];
+  g.forEach(([c,l])=>{const hd=`<div class="cat-hd" style="--c:${CATS[c]}"><span>${esc(c)}</span><small>${l.length} producto${l.length===1?"":"s"}</small></div>`;
+    const celda=p=>p?`<div class="cat-item" style="--c:${CATS[c]}"><span>${esc(p.nombre)}</span><b>${money(p.precio)}</b></div>`:"<div></div>";
+    for(let k=0;k<l.length;k+=2){const fila=`<div class="cat-row">${celda(l[k])}${celda(l[k+1])}</div>`;bl.push(k===0?hd+fila:fila)}});
+  if(cont)bl.push(`<div class="cat-fin">Pedidos y consultas · ${esc(cont)}</div>`);
+  const cab1=`<div class="cz-top"><div class="cz-emisor"><img src="../assets/logo-horizontal-color-claro.svg" alt="Las Tres Brujitas"></div><div class="cz-num"><h1>CATÁLOGO</h1><p>Precios al ${fecha(new Date())}</p></div></div>`;
+  const cab2=`<div class="cz-top" style="padding-bottom:6px"><div class="cz-emisor"><img src="../assets/logo-horizontal-color-claro.svg" alt="" style="width:120px"></div><div class="cz-num"><p>Catálogo · continuación</p></div></div>`;
+  const pie=`<p class="cz-pie">${C.PIE}<br>Precios sujetos a cambio sin previo aviso.</p>`;
+  const caja=document.createElement("div");caja.style.cssText="position:fixed;left:-12000px;top:0;width:210mm";
+  const w=document.createElement("div");w.id="cotiz";w.className="capt";
+  w.innerHTML=`<div class="pg-in">${[cab1,cab2,pie,...bl].map(h=>`<div class="blk">${h}</div>`).join("")}</div>`;caja.appendChild(w);document.body.appendChild(caja);
+  try{await document.fonts.ready}catch(x){}
+  await Promise.all([...w.querySelectorAll("img")].map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r})));
+  const H=[...w.querySelectorAll(".blk")].map(x=>x.getBoundingClientRect().height);caja.remove();
+  const [h1,h2,hp]=H,hs=H.slice(3),PAG=1118,BH=31,TOP=30,RES=hp+24;
+  const paginas=[];let cur=[],usado=0,cap=PAG-BH-TOP-h1-RES;
+  hs.forEach((h,k)=>{if(usado+h>cap&&cur.length){paginas.push(cur);cur=[];usado=0;cap=PAG-BH-TOP-h2-RES}cur.push(bl[k]);usado+=h});
+  if(cur.length)paginas.push(cur);
+  imprimeHTML(paginas.map((p,k)=>`<div class="pg">${C.BANDA}<div class="pg-in">${k?cab2:cab1}${p.join("")}</div>${pie}</div>`).join(""),"Catálogo Las Tres Brujitas "+dia(ahora()))};
 $("#catWsp").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay productos para el catálogo",true);
   const t="*Catálogo · Las Tres Brujitas* 🧙‍♀️\n"+g.map(([c,l])=>"\n*"+c+"*\n"+l.map(p=>"• "+p.nombre+" — "+money(p.precio)).join("\n")).join("\n")+"\n\n¡Pregunta por tu pedido personalizado!";
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")};
@@ -145,9 +160,55 @@ $("#avisoCard").hidden=false;
 let instEv=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("#instCard").hidden=false});
 $("#instBtn").onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$("#instCard").hidden=true};
 addEventListener("appinstalled",()=>{$("#instCard").hidden=true;toast("App instalada ✅")});
-const refresca=()=>{pintaCobrar();pintaAgenda();badges()};
+// ================= COMPROBANTE DE VENTA =================
+const codVenta=v=>"V-"+String(v.id).slice(-6).toUpperCase();
+function comprobante(v){if(!v)return;const sub=v.items.reduce((s,x)=>s+x.n*x.precio,0);
+  imprimeHTML(docHTML({titulo:"COMPROBANTE DE VENTA",meta:["N° "+codVenta(v),"Fecha: "+fecha(new Date(v.t))+" "+new Date(v.t).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"}),"Pago: "+v.pago],
+    pie:"Las Tres Brujitas SpA · ¡Gracias por tu compra!<br>Este comprobante no es una boleta ni una factura tributaria.",
+    cuerpo:`<div class="cz-partes">${C.bloqueEmisor("Vendido por")}</div>`+C.tablaDoc(v.items.map(x=>({desc:x.nombre,n:x.n,precio:x.precio})))+C.sumasDoc({desc:v.desc,sub,total:v.total})}),"Comprobante "+codVenta(v))}
+const comprobanteWsp=v=>{const t="*Comprobante "+codVenta(v)+" · Las Tres Brujitas* 🧙‍♀️\n"+new Date(v.t).toLocaleString("es-CL")+"\n\n"+v.items.map(x=>"• "+x.n+"× "+x.nombre+": "+money(x.n*x.precio)).join("\n")+(v.desc?"\nDescuento: −"+money(v.desc):"")+"\n\n*Total: "+money(v.total)+"* ("+v.pago+")\n¡Gracias por tu compra!";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")};
+
+// ================= COBRO POR QR / TRANSFERENCIA =================
+let cobroDatos={},metas={};
+const cargaQR=()=>window.qrcode?Promise.resolve():new Promise((ok,mal)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";s.onload=ok;s.onerror=()=>mal(new Error("qr"));document.head.appendChild(s)});
+const CB=[["cbNom","nombre"],["cbRut","rut"],["cbBan","banco"],["cbTip","tipo"],["cbNum","cuenta"],["cbMail","mail"],["cbLink","link"]];
+$("#cbOk").onclick=()=>{const d={id:"cobro"};CB.forEach(([s,k])=>d[k]=$("#"+s).value.trim());store.save("ajustes",d);toast("Datos de cobro guardados")};
+const llenaCobro=()=>{CB.forEach(([s,k])=>{if(document.activeElement!==$("#"+s))$("#"+s).value=cobroDatos[k]||""})};
+$("#qrBtn").onclick=async()=>{const tot=C.total();if(!tot)return toast("Agrega productos al carrito primero",true);
+  const hay=cobroDatos.cuenta||cobroDatos.link;
+  const filas=[["Titular",cobroDatos.nombre],["RUT",cobroDatos.rut],["Banco",cobroDatos.banco],["Tipo de cuenta",cobroDatos.tipo],["N° de cuenta",cobroDatos.cuenta],["Correo",cobroDatos.mail]].filter(f=>f[1]);
+  const texto=cobroDatos.link||("Transferir "+money(tot)+" a: "+filas.map(f=>f[0]+" "+f[1]).join(", "));
+  modal(`<h2 style="margin-top:0">Cobrar por transferencia</h2><div class="montoqr">${money(tot)}</div>
+    ${hay?`<div class="qrbox" id="qrCaja"><span class="mut">Generando QR…</span></div>`:'<p class="mut">Aún no configuras tus datos. Hazlo en Ajustes → «Datos para cobrar».</p>'}
+    ${filas.map(([k,v])=>`<div class="dpago"><div><small>${k}</small>${esc(v)}</div><button class="btn s mini" data-cp="${esc(v)}">Copiar</button></div>`).join("")}
+    <div class="row" style="margin-top:14px"><button class="btn g" id="qrOk" style="flex:1">Ya me pagaron ✓</button><button class="btn s" id="qrNo">Cerrar</button></div>`);
+  $$("[data-cp]").forEach(b=>b.onclick=()=>{navigator.clipboard?.writeText(b.dataset.cp);toast("Copiado")});
+  $("#qrNo").onclick=cerrar;$("#qrOk").onclick=async()=>{cerrar();await C.registraTransfer()};
+  if(hay){try{await cargaQR();const q=qrcode(0,"M");q.addData(texto);q.make();$("#qrCaja").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true})}catch(e){$("#qrCaja").textContent="No se pudo generar el QR (sin internet). Usa los datos de abajo."}}};
+
+// ================= METAS DEL MES =================
+const MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+$("#mtOk").onclick=()=>{store.save("ajustes",{id:"metas",ventas:+$("#mtV").value||0,ganancia:+$("#mtG").value||0});toast("Metas guardadas")};
+function pintaMetas(){
+  const hoy=new Date(),y=hoy.getFullYear(),mo=hoy.getMonth(),pre=y+"-"+String(mo+1).padStart(2,"0"),dd=hoy.getDate(),dim=new Date(y,mo+1,0).getDate();
+  $("#mesTxt").textContent=MES[mo];
+  if(document.activeElement!==$("#mtV"))$("#mtV").value=metas.ventas||"";if(document.activeElement!==$("#mtG"))$("#mtG").value=metas.ganancia||"";
+  const vm=get("ventas").filter(v=>dia(v.t).startsWith(pre)),vt=vm.reduce((s,v)=>s+v.total,0),gn=vm.reduce((s,v)=>s+v.total-v.costo,0),gs=get("gastos").filter(g=>dia(g.t).startsWith(pre)).reduce((s,g)=>s+g.monto,0);
+  const proy=dd?Math.round(vt/dd*dim):0,rest=dim-dd,pct=(x,mm)=>mm?Math.min(100,Math.round(x/mm*100)):0;
+  const barra=(tit,x,mm)=>`<div class="card"><div class="row" style="justify-content:space-between"><b>${tit}</b><span>${money(x)}${mm?" de "+money(mm):""}</span></div><div class="barra ${mm&&x>=mm?"ok":""}"><i style="width:${pct(x,mm)}%"></i></div><small class="mut">${mm?(x>=mm?"🎉 ¡Meta cumplida!":pct(x,mm)+"% · faltan "+money(mm-x)):"Define una meta arriba para ver el avance"}</small></div>`;
+  const porDia=metas.ventas&&vt<metas.ventas&&rest>0?`<p style="margin:10px 0 0">Para llegar a la meta necesitas vender <b>${money(Math.ceil((metas.ventas-vt)/rest))}</b> por día los próximos ${rest} días.</p>`:"";
+  const meses=[];for(let k=5;k>=0;k--){const d=new Date(y,mo-k,1),p=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");meses.push([MES[d.getMonth()].slice(0,3),get("ventas").filter(v=>dia(v.t).startsWith(p)).reduce((s,v)=>s+v.total,0)])}
+  const mx=Math.max(1,...meses.map(x=>x[1])),ant=meses[4][1],cmp=ant?Math.round((vt/ant-1)*100):null;
+  const pd={};vm.forEach(v=>{const k=dia(v.t);pd[k]=(pd[k]||0)+v.total});const mejor=Object.entries(pd).sort((a,b)=>b[1]-a[1])[0];
+  $("#mtPanel").innerHTML=barra("Ventas del mes",vt,metas.ventas)+barra("Ganancia del mes",gn,metas.ganancia)+
+   `<div class="card"><div class="kpis dos" style="margin:0 0 6px"><div><span>${money(proy)}</span><small>Proyección a fin de mes</small></div><div><span>${money(gn-gs)}</span><small>Ganancia − gastos</small></div></div>${porDia}
+    <p class="mut" style="margin:10px 0 0">${mejor?"Mejor día: "+fmtIso(mejor[0])+" con "+money(mejor[1])+". ":""}${cmp===null?"":"Vas "+(cmp>=0?cmp+"% sobre":Math.abs(cmp)+"% bajo")+" el total del mes pasado (aún en curso)."}</p></div>
+   <div class="card"><b>Últimos 6 meses</b>${meses.map(([n,v])=>`<div class="mbar"><span>${n}</span><div class="barra"><i style="width:${Math.round(v/mx*100)}%"></i></div><b style="text-align:right">${money(v)}</b></div>`).join("")}</div>`}
+
+const refresca=()=>{pintaCobrar();pintaAgenda();badges();pintaMetas()};
 let ini=false;
-return {ferias:()=>ferias,r:()=>{if(ini)refresca()},
-  iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});store.listen("ferias",a=>{ferias=a;refresca()});
+return {comprobante:v=>{comprobante(v)},comprobanteWsp,ferias:()=>ferias,r:()=>{if(ini)refresca()},
+  iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});
+    store.listen("ajustes",a=>{cobroDatos=a.find(x=>x.id==="cobro")||{};metas=a.find(x=>x.id==="metas")||{};llenaCobro();pintaMetas()});store.listen("ferias",a=>{ferias=a;refresca()});
     store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>{toast("📩 Nueva solicitud de "+s.nombre);avisoLocal("Nueva solicitud: "+s.nombre,s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":""))});solic=a;soInit=true;pintaSol()})}}
 }

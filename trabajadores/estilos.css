@@ -281,3 +281,18 @@ textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
 #cotiz .cat-fin{margin-top:22px;text-align:center;font:700 13px var(--ft);color:#4A2C7A;background:#FFF3DD;border-radius:12px;padding:10px}
 
 .link{display:block;margin:10px auto 0;background:none;border:0;color:var(--mor);font:600 14px var(--fx);text-decoration:underline;cursor:pointer}
+
+#snack{gap:8px}#snackBol{background:#fff2;color:#fff;border:1px solid #fff5;border-radius:99px;padding:6px 12px;font:700 13px var(--fx)}
+.btn.pay.p5{background:var(--mor);color:#fff}
+.qrbox{display:grid;place-items:center;margin:10px 0}.qrbox svg{width:min(60vw,240px);height:auto;background:#fff;padding:8px;border-radius:12px;border:1px solid var(--line)}
+.montoqr{font:800 34px var(--ft);color:var(--mor);text-align:center}
+.dpago{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14.5px}.dpago small{color:var(--muted);display:block}
+.barra{height:14px;background:#EFE6D4;border-radius:99px;overflow:hidden;margin:6px 0 4px}.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--nar),var(--ros));border-radius:99px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+.barra.ok i{background:linear-gradient(90deg,var(--ver),#6fcf9d)}
+.mbar{display:grid;grid-template-columns:62px 1fr 92px;gap:8px;align-items:center;font-size:13.5px;margin:5px 0}.mbar .barra{height:10px;margin:0}
+#cotiz .pg{height:1118px;overflow:hidden;position:relative;break-after:page;page-break-after:always;background:#fff}
+#cotiz .pg:last-child{break-after:auto;page-break-after:auto}
+#cotiz .pg-in{padding:30px 14mm 0}
+#cotiz .pg .cz-pie{position:absolute;left:14mm;right:14mm;bottom:18px;margin:0}
+#cotiz .cat-row{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
+#cotiz .blk{display:flow-root}
