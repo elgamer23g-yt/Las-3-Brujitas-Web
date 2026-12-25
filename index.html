@@ -6,7 +6,7 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=1">
+<link rel="stylesheet" href="sitio.css?v=3">
 </head><body>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
 <header><div class="nav">
@@ -41,8 +41,7 @@
 </div></section>
 
 <section id="cotiza"><div class="cot">
-  <div><h2>Pide tu cotización</h2><p class="sub">Completa el formulario y nos llega tu mensaje listo para responderte. No tienes que registrarte.</p>
-    <div id="datos"></div></div>
+  <div><h2>Pide tu cotización</h2><p class="sub">Completa el formulario y nos llega tu mensaje listo para responderte. No tienes que registrarte.</p></div>
   <form id="f">
     <label for="n">Tu nombre</label><input id="n" required autocomplete="name">
     <label for="c">Tu teléfono o correo</label><input id="c" required placeholder="Para responderte" autocomplete="tel">
@@ -55,7 +54,7 @@
 
 <section id="contacto" style="background:#fff;border-top:1px solid var(--line)"><div>
   <h2>Contacto</h2><p class="sub" id="cSub">Escríbenos y te respondemos.</p>
-  <div id="cDatos"></div>
+  <div id="cDatos" class="datos"></div>
 </div></section>
 
 <footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="trabajadores/">Acceso trabajadores</a></div></footer>
@@ -65,14 +64,13 @@ C.whatsapp=String(C.whatsapp||"").replace(/\D/g,"");C.instagram=String(C.instagr
 const $=s=>document.querySelector(s);$("#y").textContent=new Date().getFullYear();
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const it=[];
-if(C.whatsapp)it.push(["💬","WhatsApp",`<a href="https://wa.me/${E(C.whatsapp)}" target="_blank" rel="noopener">+${E(C.whatsapp)}</a>`]);
+if(C.whatsapp)it.push(["💬","WhatsApp",`<a href="https://wa.me/${E(C.whatsapp)}" target="_blank" rel="noopener">${E(/^569\d{8}$/.test(C.whatsapp)?"+56 9 "+C.whatsapp.slice(3,7)+" "+C.whatsapp.slice(7):"+"+C.whatsapp)}</a>`]);
 if(C.instagram)it.push(["📸","Instagram",`<a href="https://instagram.com/${E(C.instagram)}" target="_blank" rel="noopener">@${E(C.instagram)}</a>`]);
 if(C.correo)it.push(["✉️","Correo",`<a href="mailto:${E(C.correo)}">${E(C.correo)}</a>`]);
 if(C.ubicacion)it.push(["📍","Dónde encontrarnos",E(C.ubicacion)]);
 if(C.horario)it.push(["🕒","Horario",E(C.horario)]);
-const html=it.map(([i,t,v])=>`<div class="dato"><span class="i">${i}</span><div><b>${t}</b>${v}</div></div>`).join("");
+const html=it.map(([i,t,v])=>`<div class="dato"><span class="i">${i}</span><div><small>${t}</small>${v}</div></div>`).join("");
 $("#cDatos").innerHTML=html||'<p style="color:var(--muted)">Pronto publicaremos aquí nuestros datos de contacto.</p>';
-$("#datos").innerHTML=html;
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";let dbP=null;
 const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tiempo")),ms))]);
 const guarda=async d=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import("./trabajadores/config.js?v=21");if(!F.apiKey)throw new Error("sin firebase");
