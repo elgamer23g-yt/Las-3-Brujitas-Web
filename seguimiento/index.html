@@ -4,14 +4,15 @@
 <meta name="theme-color" content="#4A2C7A">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website"><meta property="og:title" content="Sigue tu pedido · Las Tres Brujitas"><meta property="og:description" content="Escribe tu código y mira en qué etapa va tu pedido."><meta property="og:image" content="https://lastresbrujitas.ddns.net/assets/app-512.png"><meta name="twitter:card" content="summary">
+<script>try{var t=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme:dark)").matches?"oscuro":"claro");document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Sigue tu pedido · Las Tres Brujitas</title>
 <link rel="icon" href="../assets/app-192.png">
-<link rel="stylesheet" href="../sitio.css?v=11">
+<link rel="stylesheet" href="../sitio.css?v=14">
 </head><body>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
 <header id="top"><div class="nav">
   <a href="../"><img src="../assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
-  <nav><a href="../">Inicio</a><a class="btn" href="../#cotiza">Cotizar</a></nav>
+  <nav><a href="../">Inicio</a><button id="tema" class="tema" aria-label="Cambiar entre modo claro y oscuro">🌙</button><a class="btn" href="../#cotiza">Cotizar</a></nav>
 </div></header>
 <main class="segpag"><div class="segw">
   <img class="segiso" src="../assets/isotipo-color-claro.svg" alt="">
@@ -22,7 +23,7 @@
 </div></main>
 <footer><div><img src="../assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="../">Inicio</a></div></footer>
 <script type="module">
-const $=s=>document.querySelector(s);$("#y").textContent=new Date().getFullYear();
+const $=s=>document.querySelector(s);{const b=$("#tema"),ap=t=>{document.documentElement.dataset.tema=t;b.textContent=t==="oscuro"?"☀️":"🌙";document.querySelector("meta[name=theme-color]").content=t==="oscuro"?"#1F1830":"#4A2C7A";try{localStorage.setItem("tema",t)}catch(e){}};ap(document.documentElement.dataset.tema||"claro");b.onclick=()=>ap(document.documentElement.dataset.tema==="oscuro"?"claro":"oscuro")}$("#y").textContent=new Date().getFullYear();
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";let dbP=null;
 const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tiempo")),ms))]);
