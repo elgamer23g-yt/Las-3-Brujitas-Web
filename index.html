@@ -8,7 +8,7 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=16">
+<link rel="stylesheet" href="sitio.css?v=17">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
@@ -183,7 +183,7 @@ const ch=$("#chispas");for(let i=0;i<22;i++){const s=document.createElement("i")
 try{if(R&&R.length){const rs=$("#resenas");rs.hidden=false;$("#resg").innerHTML=R.map((r,i)=>`<figure class="res rev" style="--c:${["var(--ros)","var(--ver)","var(--nar)","var(--lav)"][i%4]}"><div class="est">★★★★★</div><blockquote>“${E(r.texto)}”</blockquote><figcaption><b>${E(r.nombre)}</b>${r.detalle?" · "+E(r.detalle):""}</figcaption></figure>`).join("");
   if(WA){const c=$("#resCta");c.hidden=false;c.innerHTML=`¿Ya nos compraste? <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hola! Quiero dejar un comentario sobre mi pedido:")}" target="_blank" rel="noopener" style="color:var(--mor);font-weight:700">Cuéntanos cómo te fue →</a>`}}}catch(e){}
 // modo claro / oscuro
-{const b=$("#tema"),ap=t=>{document.documentElement.dataset.tema=t;b.textContent=t==="oscuro"?"☀️":"🌙";{const L=document.querySelector(".nav>a img");if(L)L.src="assets/logo-"+(t==="oscuro"?"vertical-color-oscuro":"horizontal-blanco")+".svg"}document.querySelector('meta[name=theme-color]').content=t==="oscuro"?"#1F1830":"#4A2C7A";try{localStorage.setItem("tema",t)}catch(e){}};
+{const b=$("#tema"),ap=t=>{document.documentElement.dataset.tema=t;b.textContent=t==="oscuro"?"☀️":"🌙";{const L=document.querySelector(".nav>a img");if(L)L.src="assets/logo-"+(t==="oscuro"?"horizontal-color-oscuro":"horizontal-blanco")+".svg"}document.querySelector('meta[name=theme-color]').content=t==="oscuro"?"#1F1830":"#4A2C7A";try{localStorage.setItem("tema",t)}catch(e){}};
   ap(document.documentElement.dataset.tema||"claro");b.onclick=()=>ap(document.documentElement.dataset.tema==="oscuro"?"claro":"oscuro")}
 // palabra que cambia
 const pal=["chapitas","estampados","regalos","recuerdos","detalles únicos"];let pi=0;
