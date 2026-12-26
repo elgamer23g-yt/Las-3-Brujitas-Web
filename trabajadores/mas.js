@@ -205,10 +205,31 @@ function pintaMetas(){
     <p class="mut" style="margin:10px 0 0">${mejor?"Mejor día: "+fmtIso(mejor[0])+" con "+money(mejor[1])+". ":""}${cmp===null?"":"Vas "+(cmp>=0?cmp+"% sobre":Math.abs(cmp)+"% bajo")+" el total del mes pasado (aún en curso)."}</p></div>
    <div class="card"><b>Últimos 6 meses</b>${meses.map(([n,v])=>`<div class="mbar"><span>${n}</span><div class="barra"><i style="width:${Math.round(v/mx*100)}%"></i></div><b style="text-align:right">${money(v)}</b></div>`).join("")}</div>`}
 
+let ultFer=null;
+function pubFeria(){const h=dia(ahora()),n=ferias.filter(f=>f.fecha>=h).sort((a,b)=>a.fecha.localeCompare(b.fecha))[0],sig=n?n.fecha+"|"+n.nombre:"";if(ultFer===sig)return;ultFer=sig;store.save("publico",{id:"feria",nombre:n?n.nombre:"",fecha:n?n.fecha:"",t:Date.now()})}
+
+// ================= CALCULADORA DE COSTO POR UNIDAD =================
+function calcCosto(){
+  const fila=(n="")=>`<div class="row cm" style="margin-top:6px"><input class="mN" placeholder="Material" value="${esc(n)}" style="flex:2"><input class="mP" type="number" inputmode="decimal" placeholder="Precio pack $"><input class="mU" type="number" inputmode="decimal" placeholder="Unid. del pack"><input class="mQ" type="number" inputmode="decimal" placeholder="Usa por unidad" value="1"></div>`;
+  modal(`<h2>Costo por unidad</h2><p class="mut" style="margin:0 0 6px">Anota cada material: lo que pagaste por el pack, cuántas unidades trae y cuántas usa cada chapita.</p>
+   <div id="cmF">${fila("Base de chapita (pack)")}${fila("Papel / impresión")}${fila("Imán o alfiler")}</div>
+   <button class="btn g" id="cmMas" style="margin-top:8px">+ Material</button>
+   <div class="row" style="margin-top:10px"><input id="cmG" type="number" inputmode="numeric" placeholder="Ganancia deseada %" value="100"></div>
+   <div class="card" id="cmR" style="margin-top:10px"></div>
+   <div class="row" style="margin-top:8px"><select id="cmP" style="flex:1"><option value="">Aplicar el costo a un producto…</option>${get("productos").map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join("")}</select><button class="btn s" id="cmA">Aplicar</button></div>
+   <button class="btn g full" id="cmX" style="margin-top:10px">Cerrar</button>`);
+  let costo=0;const calc=()=>{costo=0;$$(".cm").forEach(r=>{const p=+r.querySelector(".mP").value,u=+r.querySelector(".mU").value,q=+r.querySelector(".mQ").value;if(p>0&&u>0&&q>0)costo+=p/u*q});
+    const g=+$("#cmG").value||0,pv=costo*(1+g/100),red=Math.ceil(pv/10)*10;
+    $("#cmR").innerHTML=costo?`<div class="item"><span>Costo por unidad</span><b>${money(Math.round(costo))}</b></div><div class="item"><span>Precio sugerido</span><b>${money(red)}</b></div><div class="item"><span>Ganancia por unidad</span><b>${money(red-Math.round(costo))}</b></div>`:'<p class="mut" style="margin:0">Completa precio, unidades y uso de cada material.</p>'};
+  const bind=()=>$$("#cmF input,#cmG").forEach(i=>i.oninput=calc);bind();calc();
+  $("#cmMas").onclick=()=>{$("#cmF").insertAdjacentHTML("beforeend",fila());bind()};
+  $("#cmA").onclick=()=>{const p=get("productos").find(x=>x.id===$("#cmP").value);if(!p||!costo)return toast("Elige un producto y completa los datos",true);guardaProd({...p,costo:Math.round(costo)});toast("Costo aplicado a "+p.nombre)};
+  $("#cmX").onclick=cerrar}
+
 const refresca=()=>{pintaCobrar();pintaAgenda();badges();pintaMetas()};
 let ini=false;
 return {comprobante:v=>{comprobante(v)},comprobanteWsp,ferias:()=>ferias,r:()=>{if(ini)refresca()},
-  iniciar(){ini=true;store.listen("clientes",a=>{clientes=a;pintaCobrar()});
-    store.listen("ajustes",a=>{cobroDatos=a.find(x=>x.id==="cobro")||{};metas=a.find(x=>x.id==="metas")||{};llenaCobro();pintaMetas()});store.listen("ferias",a=>{ferias=a;refresca()});
+  iniciar(){ini=true;if($("#pCalc"))$("#pCalc").onclick=calcCosto;store.listen("clientes",a=>{clientes=a;pintaCobrar()});
+    store.listen("ajustes",a=>{cobroDatos=a.find(x=>x.id==="cobro")||{};metas=a.find(x=>x.id==="metas")||{};llenaCobro();pintaMetas()});store.listen("ferias",a=>{ferias=a;refresca();pubFeria()});
     store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>{toast("📩 Nueva solicitud de "+s.nombre);avisoLocal("Nueva solicitud: "+s.nombre,s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":""))});solic=a;soInit=true;pintaSol()})}}
 }

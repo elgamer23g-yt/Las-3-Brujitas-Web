@@ -11,6 +11,9 @@ service cloud.firestore {
         && request.resource.data.mensaje is string && request.resource.data.mensaje.size() <= 1500
         && request.resource.data.estado == 'Nueva' && request.resource.data.t is number;
     }
+    // Datos públicos mínimos: se leen SOLO por id (no se pueden listar). Los escriben los trabajadores.
+    match /publico/{id} { allow get: if true; }
+    match /seguimiento/{codigo} { allow get: if true; }
     match /{document=**} {
       allow read, write: if request.auth != null;
     }

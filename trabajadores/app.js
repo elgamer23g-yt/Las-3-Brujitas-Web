@@ -1,7 +1,7 @@
 // FUNCIONALIDAD: ventas, stock, pedidos, gastos, resumen y almacenamiento. No contiene diseño.
-import { firebaseConfig as FIREBASE } from "./config.js?v=25";
-import { montaExtra } from "./extra.js?v=25";
-import { montaMas } from "./mas.js?v=25";
+import { firebaseConfig as FIREBASE } from "./config.js?v=26";
+import { montaExtra } from "./extra.js?v=26";
+import { montaMas } from "./mas.js?v=26";
 
 const nul=new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>"":nul,set:()=>true,apply:()=>nul});
 const $=q=>document.querySelector(q)||(console.warn("Falta elemento",q),nul), $$=q=>[...document.querySelectorAll(q)];
@@ -198,20 +198,27 @@ function pintaHoy(){
 $("#metaOk").onclick=()=>{localStorage.setItem("meta",+$("#metaIn").value||0);$("#metaIn").value="";pintaHoy();toast("Meta guardada")};
 
 // ---------- pedidos personalizados ----------
+const COD=()=>{const al="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return Array.from(crypto.getRandomValues(new Uint8Array(6)),x=>al[x%al.length]).join("")};
+const baseWeb=()=>location.origin+location.pathname.replace(/trabajadores\/.*$/,"");
+const asig=new Set(),segSig={};
+function sincSeg(){for(const p of pedidos){if(!p.codigo){if(asig.has(p.id))continue;asig.add(p.id);p.codigo=COD();store.save("pedidos",{...p});continue}
+  const sig=p.estado+"|"+(p.entrega||"");if(segSig[p.codigo]!==sig){segSig[p.codigo]=sig;store.save("seguimiento",{id:p.codigo,estado:p.estado,entrega:p.entrega||"",t:Date.now()})}}}
 function pintaPedidos(){
   const pend=pedidos.filter(p=>p.estado!=="Entregado").length;
   $("#bPed").textContent=pend;$("#bPed").hidden=!pend;$("#bMenu").textContent=pend;$("#bMenu").hidden=!pend;
   const orden=[...pedidos].sort((a,b)=>(a.estado==="Entregado")-(b.estado==="Entregado")||(a.entrega||"9").localeCompare(b.entrega||"9"));
   $("#qLista").innerHTML=orden.map(p=>{
     const tarde=p.estado!=="Entregado"&&p.entrega&&p.entrega<dia(Date.now());
-    return `<div class="card ${tarde?"atraso":""}"><div class="item"><div><b>${esc(p.cliente)}</b> — ${esc(p.detalle)}<br><small>Total ${money(p.total)} · Abono ${money(p.abono)} · <b>Saldo ${money(p.total-p.abono)}</b>${p.entrega?" · Entrega "+p.entrega.split("-").reverse().join("/"):""}${tarde?" · ¡atrasado!":""}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn r" data-qd="${p.id}">✕</button><button class="btn s mini" data-qr="${p.id}">Recibo</button></div></div>
+    return `<div class="card ${tarde?"atraso":""}"><div class="item"><div><b>${esc(p.cliente)}</b> — ${esc(p.detalle)}<br><small>Total ${money(p.total)} · Abono ${money(p.abono)} · <b>Saldo ${money(p.total-p.abono)}</b>${p.entrega?" · Entrega "+p.entrega.split("-").reverse().join("/"):""}${tarde?" · ¡atrasado!":""}${p.codigo?" · Código <b>"+p.codigo+"</b>":""}</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn r" data-qd="${p.id}">✕</button><button class="btn s mini" data-qr="${p.id}">Recibo</button><button class="btn s mini" data-qs="${p.id}">Seguimiento</button></div></div>
     <div class="chips est row" style="margin-bottom:0">${["Pendiente","Listo","Entregado"].map(e=>`<button class="${p.estado===e?"on":""}" data-qe="${p.id}|${e}">${e}</button>`).join("")}</div></div>`}).join("")||"<p style='text-align:center;color:#7b6f90'>Sin pedidos todavía.</p>";
   $$("[data-qe]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.qe.split("|");store.save("pedidos",{...pedidos.find(x=>x.id===id),estado:e})});
-  $$("[data-qd]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar pedido?"))store.del("pedidos",b.dataset.qd)});
+  $$("[data-qd]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar pedido?")){const p=pedidos.find(x=>x.id===b.dataset.qd);if(p&&p.codigo)store.del("seguimiento",p.codigo);store.del("pedidos",b.dataset.qd)}});
+  $$("[data-qs]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qs);if(!p.codigo)return toast("Espera un segundo y reintenta",true);const u=baseWeb()+"?pedido="+p.codigo,t="Hola "+p.cliente+"! Puedes ver el estado de tu pedido en Las Tres Brujitas aquí: "+u+" (código "+p.codigo+")";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");navigator.clipboard?.writeText(u).catch(()=>{})});
+  sincSeg();
   $$("[data-qr]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qr);X.reciboDe({nombre:p.cliente,monto:p.abono||p.total,concepto:p.detalle})});
 }
 $("#qAdd").onclick=async()=>{const c=$("#qCli").value.trim(),d=$("#qDet").value.trim();if(!c||!d)return toast("Falta cliente o detalle",true);
-  await store.save("pedidos",{id:uid(),t:Date.now(),cliente:c,detalle:d,total:+$("#qTot").value||0,abono:+$("#qAbo").value||0,entrega:$("#qFec").value,estado:"Pendiente"});
+  await store.save("pedidos",{id:uid(),codigo:COD(),t:Date.now(),cliente:c,detalle:d,total:+$("#qTot").value||0,abono:+$("#qAbo").value||0,entrega:$("#qFec").value,estado:"Pendiente"});
   ["#qCli","#qDet","#qTot","#qAbo","#qFec"].forEach(s=>$(s).value="");toast("Pedido guardado")};
 
 // ---------- gastos ----------

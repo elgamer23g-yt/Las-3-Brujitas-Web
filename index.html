@@ -2,11 +2,12 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#4A2C7A">
+<meta property="og:type" content="website"><meta property="og:title" content="Las Tres Brujitas · Chapitas y estampados personalizados"><meta property="og:description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos."><meta property="og:image" content="https://lastresbrujitas.ddns.net/assets/app-512.png"><meta property="og:url" content="https://lastresbrujitas.ddns.net/"><meta property="og:locale" content="es_CL"><meta name="twitter:card" content="summary">
 <title>Las Tres Brujitas · Chapitas y estampados personalizados</title>
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=9">
+<link rel="stylesheet" href="sitio.css?v=10">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
@@ -27,13 +28,15 @@
 </div>
 <div class="marq" aria-hidden="true"><div class="marq-in"><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span></div></div>
 
+<div id="prox" class="prox" hidden></div>
+
 <section id="servicios"><div>
   <h2 class="rev">Qué hacemos</h2><p class="sub rev">Trabajamos por encargo, con tu idea como punto de partida.</p>
   <div class="grid">
-    <div class="card tilt rev" style="--c:var(--ros)"><span class="em">🏷️</span><h3>Chapitas personalizadas</h3><p>Con tu diseño, tu logo o una idea que armamos contigo. Ideales para eventos, cursos, cumpleaños y marcas.</p></div>
-    <div class="card tilt rev" style="--c:var(--ver)"><span class="em">👕</span><h3>Estampados personalizados</h3><p>Llevamos tu diseño a prendas y otros productos, para equipos, celebraciones o tu propio emprendimiento.</p></div>
-    <div class="card tilt rev" style="--c:var(--nar)"><span class="em">📄</span><h3>Pedidos para empresas y eventos</h3><p>Cotización formal en PDF, plazo de entrega claro y todo por escrito.</p></div>
-    <div class="card tilt rev" style="--c:var(--lav)"><span class="em">🧺</span><h3>Papelería y bazar en feria</h3><p>Artículos de papelería y bazar para el día a día. Encuéntranos en la feria.</p></div>
+    <div class="card tilt rev" style="--c:var(--ros)"><span class="em">🏷️</span><h3>Chapitas personalizadas</h3><p>Con tu diseño, tu logo o una idea que armamos contigo. Ideales para eventos, cursos, cumpleaños y marcas.</p><a class="mini-cta" href="#cotiza" data-svc="Chapitas personalizadas">Cotizar esto →</a></div>
+    <div class="card tilt rev" style="--c:var(--ver)"><span class="em">👕</span><h3>Estampados personalizados</h3><p>Llevamos tu diseño a prendas y otros productos, para equipos, celebraciones o tu propio emprendimiento.</p><a class="mini-cta" href="#cotiza" data-svc="Estampados personalizados">Cotizar esto →</a></div>
+    <div class="card tilt rev" style="--c:var(--nar)"><span class="em">📄</span><h3>Pedidos para empresas y eventos</h3><p>Cotización formal en PDF, plazo de entrega claro y todo por escrito.</p><a class="mini-cta" href="#cotiza" data-svc="Pedido para empresa o evento">Cotizar esto →</a></div>
+    <div class="card tilt rev" style="--c:var(--lav)"><span class="em">🧺</span><h3>Papelería y bazar en feria</h3><p>Artículos de papelería y bazar para el día a día. Encuéntranos en la feria.</p><a class="mini-cta" href="#cotiza" data-svc="Otro">Cotizar esto →</a></div>
   </div>
 </div></section>
 
@@ -82,7 +85,13 @@
   </div>
 </div></section>
 
-<section id="faq" class="alt"><div class="faqw">
+<section id="seguir" class="alt"><div class="segw">
+  <h2 class="rev">Sigue tu pedido</h2><p class="sub rev">Escribe el código que te enviamos y mira en qué etapa va.</p>
+  <form id="fs" class="segf rev"><input id="sc" placeholder="Ej: K7M2QX" maxlength="8" autocomplete="off" aria-label="Código de pedido"><button class="btn" type="submit">Ver estado</button></form>
+  <div id="sr" class="segr" aria-live="polite"></div>
+</div></section>
+
+<section id="faq"><div class="faqw">
   <h2 class="rev">Preguntas frecuentes</h2>
   <details class="rev"><summary>¿Puedo enviar mi propio diseño?</summary><p>Sí. Puedes enviarnos tu logo o tu diseño, o contarnos la idea y la armamos contigo. Antes de producir te mostramos una muestra para que la apruebes.</p></details>
   <details class="rev"><summary>¿Cuánto demora un pedido?</summary><p>Depende de la cantidad y del diseño. Te indicamos el plazo de entrega en la cotización.</p></details>
@@ -133,6 +142,27 @@ const guarda=async d=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import
   const A=await import(FB+"firebase-app.js"),S=await import(FB+"firebase-firestore.js"),app=A.getApps().length?A.getApp():A.initializeApp(F);
   return {S,db:S.initializeFirestore(app,{experimentalForceLongPolling:true},F.databaseId||"(default)")}})();
   const {S,db}=await dbP;await lim(S.setDoc(S.doc(db,"solicitudes",(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(36).slice(2))),d),9000)};
+
+// ---- Firestore de solo lectura por id ----
+const leer=async(col,id)=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import("./trabajadores/config.js?v=21");if(!F.apiKey)throw new Error("sin firebase");
+  const A=await import(FB+"firebase-app.js"),S=await import(FB+"firebase-firestore.js"),app=A.getApps().length?A.getApp():A.initializeApp(F);
+  return {S,db:S.initializeFirestore(app,{experimentalForceLongPolling:true},F.databaseId||"(default)")}})();
+  const {S,db}=await dbP;const d=await lim(S.getDoc(S.doc(db,col,id)),9000);return d.exists()?d.data():null};
+// ---- cuenta regresiva a la próxima feria ----
+(async()=>{try{const f=await leer("publico","feria");if(!f||!f.fecha)return;const [y,m,d]=f.fecha.split("-").map(Number),hoy=new Date();hoy.setHours(0,0,0,0);const n=Math.round((new Date(y,m-1,d)-hoy)/864e5);if(n<0)return;
+  const ft=new Date(y,m-1,d).toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});
+  $("#prox").innerHTML=`<span class="pt">📍 Próxima feria</span><b>${E(f.nombre)}</b><span>${E(ft)}</span><span class="pn">${n===0?"¡Es hoy!":n===1?"Mañana":"Faltan "+n+" días"}</span>`;$("#prox").hidden=false}catch(e){}})();
+// ---- seguimiento de pedido ----
+const ETAPAS=[["Pendiente","En preparación","Estamos trabajando en tu pedido"],["Listo","Listo para retirar","Tu pedido está listo"],["Entregado","Entregado","Pedido entregado. ¡Gracias!"]];
+const buscaPed=async c=>{c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const r=$("#sr");if(!c)return;r.innerHTML="<p>Buscando…</p>";
+  try{const p=await leer("seguimiento",c);if(!p){r.innerHTML="<p>No encontramos ese código. Revisa que esté bien escrito o escríbenos.</p>";return}
+    const i=Math.max(0,ETAPAS.findIndex(e=>e[0]===p.estado)),ent=p.entrega?`<p class="sub" style="margin:10px 0 0">Entrega estimada: ${E(p.entrega.split("-").reverse().join("/"))}</p>`:"";
+    r.innerHTML=`<div class="steps">${ETAPAS.map((e,k)=>`<div class="st ${k<=i?"on":""}"><i>${k<i?"✓":k+1}</i><span>${e[1]}</span></div>`).join("")}</div><p class="sdesc">${ETAPAS[i][2]}</p>${ent}`}
+  catch(e){r.innerHTML="<p>No pudimos consultar ahora. Inténtalo de nuevo en un momento o escríbenos.</p>"}};
+$("#fs").onsubmit=e=>{e.preventDefault();buscaPed($("#sc").value)};
+{const q=new URLSearchParams(location.search).get("pedido");if(q){$("#sc").value=q;setTimeout(()=>{$("#seguir").scrollIntoView({behavior:calm?"auto":"smooth"});buscaPed(q)},400)}}
+// ---- "Cotizar esto" preselecciona el servicio ----
+document.querySelectorAll("[data-svc]").forEach(a=>a.addEventListener("click",()=>{const sel=$("#s");if(sel)sel.value=a.dataset.svc}));
 $("#f").onsubmit=async e=>{e.preventDefault();const btn=$("#env");btn.disabled=true;btn.textContent="Enviando…";
   const d={nombre:$("#n").value.trim().slice(0,100),contacto:$("#c").value.trim().slice(0,120),servicio:$("#s").value,cantidad:$("#q").value.trim().slice(0,30),mensaje:$("#m").value.trim().slice(0,1500),t:Date.now(),estado:"Nueva",origen:"web"};
   const t=`Hola, soy ${d.nombre}. Me interesa: ${d.servicio}${d.cantidad?" ("+d.cantidad+" unidades aprox.)":""}.\n${d.mensaje}\nContacto: ${d.contacto}`;
