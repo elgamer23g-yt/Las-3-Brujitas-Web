@@ -128,3 +128,32 @@ details[open] summary::after{transform:rotate(45deg)}details p{margin:0 0 16px;c
 .qchips{display:flex;gap:10px;flex-wrap:wrap}.qchips span{background:#ffffff1c;border:1px solid #ffffff30;border-radius:99px;padding:7px 16px;font-weight:700;font-size:15px}
 #cotiza{clip-path:polygon(0 40px,100% 0,100% 100%,0 100%);padding-top:100px;margin-top:-30px}
 @media(max-width:700px){.hero{padding:56px 18px 96px;clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),0 100%)}.diag{clip-path:polygon(0 30px,100% 0,100% calc(100% - 30px),0 100%);padding:80px 18px}}
+
+/* ===== más animaciones ===== */
+.rot{display:inline-block;color:var(--nar);transition:opacity .3s,transform .3s}.rot.sale{opacity:0;transform:translateY(-8px)}
+.orbes i{position:absolute;border-radius:50%;opacity:.16;pointer-events:none;animation:deriva 14s ease-in-out infinite}
+.orbes i:nth-child(1){width:180px;height:180px;background:var(--nar);left:-50px;top:30%}
+.orbes i:nth-child(2){width:90px;height:90px;background:var(--ros);left:42%;bottom:12%;animation-duration:10s;animation-delay:-3s}
+.orbes i:nth-child(3){width:130px;height:130px;background:var(--lav);right:30%;top:8%;animation-duration:17s;animation-delay:-6s}
+@keyframes deriva{50%{transform:translate(26px,-30px) scale(1.12)}}
+.hero h1 em{background:linear-gradient(90deg,var(--nar),#FFC93C,var(--nar));background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brillo 5s linear infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+.hero .btn:not(.s){animation:latido 2.6s ease-in-out infinite}
+@keyframes latido{0%,100%{box-shadow:0 0 0 0 #F59A2366}50%{box-shadow:0 0 0 14px #F59A2300}}
+.btn{position:relative;overflow:hidden}.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#0000 35%,#ffffff55 50%,#0000 65%);transform:translateX(-120%);transition:transform .6s}.btn:hover::after{transform:translateX(120%)}
+.card{transition:transform .3s,box-shadow .3s}.grid .card:hover{transform:translateY(-6px);box-shadow:0 16px 30px rgba(74,44,122,.14)}
+.card .em{display:inline-block;transition:transform .4s}.card:hover .em{transform:rotate(-12deg) scale(1.25)}
+.idea{transition:transform .25s}.idea:hover{transform:translateY(-4px) rotate(-1deg)}.idea b{display:inline-block;transition:transform .3s}.idea:hover b{transform:scale(1.3) rotate(8deg)}
+section h2.sub-anim{position:relative;display:inline-block}
+section h2.sub-anim::after{content:"";position:absolute;left:0;bottom:-6px;height:5px;width:100%;border-radius:4px;background:var(--nar);transform:scaleX(0);transform-origin:left;transition:transform .8s .3s cubic-bezier(.2,.7,.2,1)}
+section h2.sub-anim.v::after{transform:scaleX(.35)}
+.qt h2.sub-anim::after{background:var(--ros)}
+.deIzq{transform:translateX(-50px)}.deDer{transform:translateX(50px)}.deIzq.v,.deDer.v{transform:none}
+.qchips span{display:inline-block;transition:transform .25s}.qchips span:hover{transform:translateY(-3px) scale(1.06)}
+.qchips span{animation:pop .6s both;animation-play-state:paused}.qt.v .qchips span,.qchips.v span{animation-play-state:running}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.st.on i{animation:pop .5s both}
+.fab{animation:rebota 3.2s ease-in-out infinite}@keyframes rebota{0%,88%,100%{transform:none}92%{transform:translateY(-8px)}96%{transform:translateY(-2px)}}
+.diag .qiso{animation:flota 6s ease-in-out infinite}
+.faqw details{transition:background .25s}.faqw details[open]{background:#fff}
+@media(prefers-reduced-motion:reduce){.orbes i,.hero h1 em,.hero .btn,.fab,.qchips span{animation:none!important}.deIzq,.deDer{transform:none}section h2.sub-anim::after{transform:scaleX(.35)}}

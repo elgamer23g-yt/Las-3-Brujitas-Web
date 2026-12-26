@@ -7,7 +7,7 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=12">
+<link rel="stylesheet" href="sitio.css?v=13">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
@@ -18,10 +18,11 @@
 
 <div class="hero" id="inicio">
   <div id="chispas" aria-hidden="true"></div>
+  <div class="orbes" aria-hidden="true"><i></i><i></i><i></i></div>
   <img class="iso" id="iso" src="assets/isotipo-color-claro.svg" alt="">
   <div class="hero-in">
     <h1 class="rev">Lo que imaginas, <em>hecho a tu medida</em></h1>
-    <p class="lead rev">Chapitas y estampados personalizados, papelería y bazar.</p>
+    <p class="lead rev">Personalizamos <b id="rot" class="rot">chapitas</b> para eventos, equipos, marcas y regalos. Además, papelería y bazar.</p>
     <div class="acc rev"><a class="btn" href="#cotiza">Pedir cotización</a></div>
   </div>
 </div>
@@ -50,7 +51,7 @@
 
 <section id="quienes" class="diag"><div class="qs">
   <img class="qiso rev" src="assets/isotipo-color-claro.svg" alt="">
-  <div class="qt">
+  <div class="qt rev">
     <h2 class="rev">Quiénes somos</h2>
     <p class="rev">Somos <b>Las Tres Brujitas</b>, un emprendimiento familiar de papelería, bazar y artículos personalizados. Nos encuentras en feria y también trabajamos por encargo: chapitas y estampados con tu diseño.</p>
     <p class="rev">Nos gusta que cada pedido salga bien: conversamos tu idea, te cotizamos por escrito y te avisamos cuando está listo.</p>
@@ -171,6 +172,14 @@ const io=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){x.target
 document.querySelectorAll(".rev").forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+"ms";io.observe(el)});
 // chispas del hero
 const ch=$("#chispas");for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent=["✦","✧","·"][i%3];s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*4}s;animation-duration:${2.5+Math.random()*3}s`;ch.appendChild(s)}
+// palabra que cambia
+const pal=["chapitas","estampados","regalos","recuerdos","detalles únicos"];let pi=0;
+if(!calm&&$("#rot"))setInterval(()=>{const r=$("#rot");r.classList.add("sale");setTimeout(()=>{pi=(pi+1)%pal.length;r.textContent=pal[pi];r.classList.remove("sale")},320)},2600);
+// entrada escalonada y variada
+document.querySelectorAll(".grid,.ideas,.bento,.qchips,.steps,.pasos .g,.porq").forEach(g=>[...g.children].forEach((c,i)=>c.style.transitionDelay=(i*90)+"ms"));
+document.querySelectorAll(".qiso").forEach(e=>e.classList.add("deIzq"));document.querySelectorAll(".qt").forEach(e=>e.classList.add("deDer"));
+// cifras/títulos: subrayado que se dibuja al aparecer
+document.querySelectorAll("section h2").forEach(h=>h.classList.add("sub-anim"));
 // barra de progreso, cabecera, botón subir
 const prog=$("#prog"),top=$("#top"),sube=$("#sube");
 const sc=()=>{const h=document.documentElement,y=scrollY,t=h.scrollHeight-innerHeight;prog.style.transform=`scaleX(${t>0?y/t:0})`;top.classList.toggle("peq",y>40);sube.hidden=y<700};
