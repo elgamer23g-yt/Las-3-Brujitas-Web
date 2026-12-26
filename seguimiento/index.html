@@ -7,7 +7,7 @@
 <script>try{var t=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme:dark)").matches?"oscuro":"claro");document.documentElement.dataset.tema=t}catch(e){}</script>
 <title>Sigue tu pedido · Las Tres Brujitas</title>
 <link rel="icon" href="../assets/app-192.png">
-<link rel="stylesheet" href="../sitio.css?v=14">
+<link rel="stylesheet" href="../sitio.css?v=16">
 </head><body>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
 <header id="top"><div class="nav">
@@ -23,7 +23,7 @@
 </div></main>
 <footer><div><img src="../assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="../">Inicio</a></div></footer>
 <script type="module">
-const $=s=>document.querySelector(s);{const b=$("#tema"),ap=t=>{document.documentElement.dataset.tema=t;b.textContent=t==="oscuro"?"☀️":"🌙";document.querySelector("meta[name=theme-color]").content=t==="oscuro"?"#1F1830":"#4A2C7A";try{localStorage.setItem("tema",t)}catch(e){}};ap(document.documentElement.dataset.tema||"claro");b.onclick=()=>ap(document.documentElement.dataset.tema==="oscuro"?"claro":"oscuro")}$("#y").textContent=new Date().getFullYear();
+const $=s=>document.querySelector(s);{const b=$("#tema"),ap=t=>{document.documentElement.dataset.tema=t;b.textContent=t==="oscuro"?"☀️":"🌙";{const L=document.querySelector(".nav>a img");if(L)L.src="../assets/logo-"+(t==="oscuro"?"vertical-color-oscuro":"horizontal-blanco")+".svg"}document.querySelector("meta[name=theme-color]").content=t==="oscuro"?"#1F1830":"#4A2C7A";try{localStorage.setItem("tema",t)}catch(e){}};ap(document.documentElement.dataset.tema||"claro");b.onclick=()=>ap(document.documentElement.dataset.tema==="oscuro"?"claro":"oscuro")}$("#y").textContent=new Date().getFullYear();
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const FB="https://www.gstatic.com/firebasejs/10.12.2/";let dbP=null;
 const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tiempo")),ms))]);
