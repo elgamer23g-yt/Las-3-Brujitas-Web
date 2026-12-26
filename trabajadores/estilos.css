@@ -296,3 +296,12 @@ textarea:focus{outline:2px solid #4A2C7A55;border-color:var(--mor)}
 #cotiz .pg .cz-pie{position:absolute;left:14mm;right:14mm;bottom:18px;margin:0}
 #cotiz .cat-row{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
 #cotiz .blk{display:flow-root}
+
+/* etiquetas de precio */
+#cotiz .pg.eq{display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);padding:0}
+.eq-e{border:1px dashed #b9aec9;margin:-.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;padding:8px 10px;overflow:hidden;background:#fff;color:#1F1830}
+.eq-e i{position:absolute;left:0;right:0;top:0;height:9px}
+.eq-n{font:700 19px/1.15 var(--fx);max-height:3.5em;overflow:hidden}.eq-p{font:800 40px/1.1 "Baloo 2",var(--fx);color:#4A2C7A;margin-top:4px}.eq-e img{height:20px;margin-top:6px}
+.eq3x8 .eq-n{font-size:15px}.eq3x8 .eq-p{font-size:31px}.eq3x8 .eq-e img{height:15px}
+.eq4x10 .eq-n{font-size:12.5px}.eq4x10 .eq-p{font-size:24px}.eq4x10 .eq-e img{height:12px;margin-top:3px}.eq4x10 .eq-e{padding:6px}.eq4x10 .eq-e i{height:6px}
+.eq2x6 .eq-n{font-size:26px}.eq2x6 .eq-p{font-size:54px}.eq2x6 .eq-e img{height:26px}

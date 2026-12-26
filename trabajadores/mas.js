@@ -112,6 +112,25 @@ $("#catWsp").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay p
   const t="*Catálogo · Las Tres Brujitas* 🧙‍♀️\n"+g.map(([c,l])=>"\n*"+c+"*\n"+l.map(p=>"• "+p.nombre+" — "+money(p.precio)).join("\n")).join("\n")+"\n\n¡Pregunta por tu pedido personalizado!";
   window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank")};
 
+
+// ================= ETIQUETAS DE PRECIO =================
+function etiquetas(){
+  modal(`<h2>Etiquetas de precio</h2><p class="mut" style="margin:0 0 8px">Hoja A4 lista para imprimir y recortar.</p>
+    <label class="mut">Tamaño</label><select id="etT"><option value="2x6">Grande · 12 por hoja</option><option value="3x8" selected>Mediana · 24 por hoja</option><option value="4x10">Pequeña · 40 por hoja</option></select>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="etS" checked style="width:20px;height:20px"> Solo productos con stock</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="etR" style="width:20px;height:20px"> Una etiqueta por cada unidad en stock</label>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="etL" checked style="width:20px;height:20px"> Mostrar logo</label>
+    <p class="mut" id="etN" style="margin:10px 0 0"></p>
+    <div class="row" style="margin-top:10px"><button class="btn s" id="etOk" style="flex:1">Descargar PDF</button><button class="btn g" id="etX">Cerrar</button></div>`);
+  const lista=()=>{let l=get("productos").filter(p=>!$("#etS").checked||!tieneStock(p)||p.stock>0).sort((a,b)=>(a.cat||"").localeCompare(b.cat||"")||a.nombre.localeCompare(b.nombre));
+    if($("#etR").checked)l=l.flatMap(p=>Array(tieneStock(p)?Math.min(Math.max(p.stock,1),60):1).fill(p));return l};
+  const cuenta=()=>{const [c,r]=$("#etT").value.split("x").map(Number),n=lista().length,pp=c*r;$("#etN").textContent=n+" etiqueta"+(n===1?"":"s")+" · "+Math.max(1,Math.ceil(n/pp))+" hoja"+(n>pp?"s":"")};
+  ["#etT","#etS","#etR"].forEach(s=>$(s).onchange=cuenta);cuenta();$("#etX").onclick=cerrar;
+  $("#etOk").onclick=()=>{const l=lista();if(!l.length)return toast("No hay productos",true);const [c,r]=$("#etT").value.split("x").map(Number),pp=c*r,logo=$("#etL").checked,tam=$("#etT").value;
+    const et=p=>`<div class="eq-e"><i style="background:${CATS[p.cat||"Otros"]||"#B9AEC9"}"></i><span class="eq-n">${esc(p.nombre)}</span><b class="eq-p">${money(p.precio)}</b>${logo?`<img src="../assets/logo-horizontal-color-claro.svg" alt="">`:""}</div>`;
+    const pags=[];for(let k=0;k<l.length;k+=pp)pags.push(l.slice(k,k+pp));
+    imprimeHTML(pags.map(g=>`<div class="pg eq eq${tam}" style="--c:${c};--r:${r}">${g.map(et).join("")}</div>`).join(""),"Etiquetas de precio "+dia(ahora()));cerrar()}}
+
 // ================= AGENDA DE FERIAS =================
 $("#agF").value=dia(ahora());
 $("#agOk").onclick=()=>{const f=$("#agF").value,n=$("#agN").value.trim();if(!f||!n)return toast("Falta fecha o nombre de la feria",true);
@@ -229,7 +248,7 @@ function calcCosto(){
 const refresca=()=>{pintaCobrar();pintaAgenda();badges();pintaMetas()};
 let ini=false;
 return {comprobante:v=>{comprobante(v)},comprobanteWsp,ferias:()=>ferias,r:()=>{if(ini)refresca()},
-  iniciar(){ini=true;if($("#pCalc"))$("#pCalc").onclick=calcCosto;store.listen("clientes",a=>{clientes=a;pintaCobrar()});
+  iniciar(){ini=true;if($("#pEtiq"))$("#pEtiq").onclick=etiquetas;if($("#pCalc"))$("#pCalc").onclick=calcCosto;store.listen("clientes",a=>{clientes=a;pintaCobrar()});
     store.listen("ajustes",a=>{cobroDatos=a.find(x=>x.id==="cobro")||{};metas=a.find(x=>x.id==="metas")||{};llenaCobro();pintaMetas()});store.listen("ferias",a=>{ferias=a;refresca();pubFeria()});
     store.listen("solicitudes",a=>{if(soInit)a.filter(s=>s.estado==="Nueva"&&!solic.some(x=>x.id===s.id)).forEach(s=>{toast("📩 Nueva solicitud de "+s.nombre);avisoLocal("Nueva solicitud: "+s.nombre,s.servicio+(s.cantidad?" ("+s.cantidad+" un.)":""))});solic=a;soInit=true;pintaSol()})}}
 }

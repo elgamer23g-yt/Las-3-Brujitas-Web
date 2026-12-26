@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="../assets/app-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="estilos.css?v=26">
+<link rel="stylesheet" href="estilos.css?v=27">
 </head><body>
 <div id="splash"><img src="../assets/logo-vertical-color-claro.svg" alt="Las Tres Brujitas"><div class="splash-bar"><i></i></div></div>
 <script>setTimeout(function(){var s=document.getElementById("splash");if(s)s.classList.add("out")},1500)</script>
@@ -139,6 +139,7 @@
     <div class="row" style="margin-top:10px"><button class="btn g" id="pa" style="flex:1">Agregar</button><button class="btn s" id="pcancel" hidden>Cancelar</button></div></div>
   <div class="row" style="margin:0 0 6px"><button class="btn s" id="pStock" style="flex:1">📷 Ingresar stock escaneando</button></div>
   <div class="row solo-d" style="margin:0 0 6px"><button class="btn s" id="pCalc" style="flex:1">🧮 Calcular costo por unidad</button></div>
+  <div class="row" style="margin:0 0 6px"><button class="btn s" id="pEtiq" style="flex:1">🏷️ Etiquetas de precio para imprimir</button></div>
   <div class="card"><h2 class="tit" style="margin-top:0">Catálogo de precios</h2>
     <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="catSolo" checked style="width:20px;height:20px"> Ocultar productos agotados</label>
     <div class="row"><button class="btn g" id="catPdf" style="flex:1">Catálogo en PDF</button><button class="btn s" id="catWsp">Por WhatsApp</button></div></div>
@@ -285,5 +286,5 @@
 <div id="toast"></div>
 <datalist id="dlCli"></datalist><datalist id="dlProv"></datalist>
 <div id="cotiz"></div>
-<script type="module" src="app.js?v=26"></script>
+<script type="module" src="app.js?v=27"></script>
 </body></html>
