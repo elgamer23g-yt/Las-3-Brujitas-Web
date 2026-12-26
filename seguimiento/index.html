@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4A2C7A">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website"><meta property="og:title" content="Sigue tu pedido · Las Tres Brujitas"><meta property="og:description" content="Escribe tu código y mira en qué etapa va tu pedido."><meta property="og:image" content="https://lastresbrujitas.ddns.net/assets/app-512.png"><meta name="twitter:card" content="summary">
+<title>Sigue tu pedido · Las Tres Brujitas</title>
+<link rel="icon" href="../assets/app-192.png">
+<link rel="stylesheet" href="../sitio.css?v=11">
+</head><body>
+<div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
+<header id="top"><div class="nav">
+  <a href="../"><img src="../assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
+  <nav><a href="../">Inicio</a><a class="btn" href="../#cotiza">Cotizar</a></nav>
+</div></header>
+<main class="segpag"><div class="segw">
+  <img class="segiso" src="../assets/isotipo-color-claro.svg" alt="">
+  <h1>Sigue tu pedido</h1><p class="sub">Escribe el código que te enviamos por WhatsApp y mira en qué etapa va.</p>
+  <form id="fs" class="segf"><input id="sc" placeholder="Ej: K7M2QX" maxlength="8" autocomplete="off" aria-label="Código de pedido"><button class="btn" type="submit">Ver estado</button></form>
+  <div id="sr" class="segr" aria-live="polite"></div>
+  <p class="sub" style="margin-top:34px"><a href="../" style="color:var(--mor);font-weight:700">← Volver al inicio</a></p>
+</div></main>
+<footer><div><img src="../assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="../">Inicio</a></div></footer>
+<script type="module">
+const $=s=>document.querySelector(s);$("#y").textContent=new Date().getFullYear();
+const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const FB="https://www.gstatic.com/firebasejs/10.12.2/";let dbP=null;
+const lim=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("tiempo")),ms))]);
+const leer=async(col,id)=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await import("../trabajadores/config.js?v=21");if(!F.apiKey)throw new Error("sin firebase");
+  const A=await import(FB+"firebase-app.js"),S=await import(FB+"firebase-firestore.js"),app=A.getApps().length?A.getApp():A.initializeApp(F);
+  return {S,db:S.initializeFirestore(app,{experimentalForceLongPolling:true},F.databaseId||"(default)")}})();
+  const {S,db}=await dbP;const d=await lim(S.getDoc(S.doc(db,col,id)),9000);return d.exists()?d.data():null};
+
+// ---- seguimiento de pedido ----
+const ETAPAS=[["Pendiente","En preparación","Estamos trabajando en tu pedido"],["Listo","Listo para retirar","Tu pedido está listo"],["Entregado","Entregado","Pedido entregado. ¡Gracias!"]];
+const buscaPed=async c=>{c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const r=$("#sr");if(!c)return;r.innerHTML="<p>Buscando…</p>";
+  try{const p=await leer("seguimiento",c);if(!p){r.innerHTML="<p>No encontramos ese código. Revisa que esté bien escrito o escríbenos.</p>";return}
+    const i=Math.max(0,ETAPAS.findIndex(e=>e[0]===p.estado)),ent=p.entrega?`<p class="sub" style="margin:10px 0 0">Entrega estimada: ${E(p.entrega.split("-").reverse().join("/"))}</p>`:"";
+    r.innerHTML=`<div class="steps">${ETAPAS.map((e,k)=>`<div class="st ${k<=i?"on":""}"><i>${k<i?"✓":k+1}</i><span>${e[1]}</span></div>`).join("")}</div><p class="sdesc">${ETAPAS[i][2]}</p>${ent}`}
+  catch(e){r.innerHTML="<p>No pudimos consultar ahora. Inténtalo de nuevo en un momento o escríbenos.</p>"}};
+$("#fs").onsubmit=e=>{e.preventDefault();buscaPed($("#sc").value)};
+
+{const q=new URLSearchParams(location.search).get("pedido");if(q){$("#sc").value=q;buscaPed(q)}else $("#sc").focus()}
+</script></body></html>

@@ -7,13 +7,13 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=10">
+<link rel="stylesheet" href="sitio.css?v=11">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
 <header id="top"><div class="nav">
   <a href="#inicio"><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
-  <nav><a href="#servicios">Servicios</a><a href="#ideas">Ideas</a><a href="#como">Cómo trabajamos</a><a href="#faq">Preguntas</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
+  <nav><a href="#servicios">Servicios</a><a href="#ideas">Ideas</a><a href="#como">Cómo trabajamos</a><a href="#faq">Preguntas</a><a href="seguimiento/">Seguir mi pedido</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
 </div></header>
 
 <div class="hero" id="inicio">
@@ -85,13 +85,7 @@
   </div>
 </div></section>
 
-<section id="seguir" class="alt"><div class="segw">
-  <h2 class="rev">Sigue tu pedido</h2><p class="sub rev">Escribe el código que te enviamos y mira en qué etapa va.</p>
-  <form id="fs" class="segf rev"><input id="sc" placeholder="Ej: K7M2QX" maxlength="8" autocomplete="off" aria-label="Código de pedido"><button class="btn" type="submit">Ver estado</button></form>
-  <div id="sr" class="segr" aria-live="polite"></div>
-</div></section>
-
-<section id="faq"><div class="faqw">
+<section id="faq" class="alt"><div class="faqw">
   <h2 class="rev">Preguntas frecuentes</h2>
   <details class="rev"><summary>¿Puedo enviar mi propio diseño?</summary><p>Sí. Puedes enviarnos tu logo o tu diseño, o contarnos la idea y la armamos contigo. Antes de producir te mostramos una muestra para que la apruebes.</p></details>
   <details class="rev"><summary>¿Cuánto demora un pedido?</summary><p>Depende de la cantidad y del diseño. Te indicamos el plazo de entrega en la cotización.</p></details>
@@ -112,7 +106,7 @@
   </form>
 </div></section>
 
-<footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="trabajadores/">Acceso trabajadores</a></div></footer>
+<footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="seguimiento/">Seguir mi pedido</a><a href="trabajadores/">Acceso trabajadores</a></div></footer>
 <a id="wa" class="fab" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="sube" class="sube" aria-label="Volver arriba" hidden>↑</button>
 <script type="module">
@@ -152,15 +146,7 @@ const leer=async(col,id)=>{dbP=dbP||(async()=>{const {firebaseConfig:F}=await im
 (async()=>{try{const f=await leer("publico","feria");if(!f||!f.fecha)return;const [y,m,d]=f.fecha.split("-").map(Number),hoy=new Date();hoy.setHours(0,0,0,0);const n=Math.round((new Date(y,m-1,d)-hoy)/864e5);if(n<0)return;
   const ft=new Date(y,m-1,d).toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"});
   $("#prox").innerHTML=`<span class="pt">📍 Próxima feria</span><b>${E(f.nombre)}</b><span>${E(ft)}</span><span class="pn">${n===0?"¡Es hoy!":n===1?"Mañana":"Faltan "+n+" días"}</span>`;$("#prox").hidden=false}catch(e){}})();
-// ---- seguimiento de pedido ----
-const ETAPAS=[["Pendiente","En preparación","Estamos trabajando en tu pedido"],["Listo","Listo para retirar","Tu pedido está listo"],["Entregado","Entregado","Pedido entregado. ¡Gracias!"]];
-const buscaPed=async c=>{c=String(c||"").toUpperCase().replace(/[^A-Z0-9]/g,"");const r=$("#sr");if(!c)return;r.innerHTML="<p>Buscando…</p>";
-  try{const p=await leer("seguimiento",c);if(!p){r.innerHTML="<p>No encontramos ese código. Revisa que esté bien escrito o escríbenos.</p>";return}
-    const i=Math.max(0,ETAPAS.findIndex(e=>e[0]===p.estado)),ent=p.entrega?`<p class="sub" style="margin:10px 0 0">Entrega estimada: ${E(p.entrega.split("-").reverse().join("/"))}</p>`:"";
-    r.innerHTML=`<div class="steps">${ETAPAS.map((e,k)=>`<div class="st ${k<=i?"on":""}"><i>${k<i?"✓":k+1}</i><span>${e[1]}</span></div>`).join("")}</div><p class="sdesc">${ETAPAS[i][2]}</p>${ent}`}
-  catch(e){r.innerHTML="<p>No pudimos consultar ahora. Inténtalo de nuevo en un momento o escríbenos.</p>"}};
-$("#fs").onsubmit=e=>{e.preventDefault();buscaPed($("#sc").value)};
-{const q=new URLSearchParams(location.search).get("pedido");if(q){$("#sc").value=q;setTimeout(()=>{$("#seguir").scrollIntoView({behavior:calm?"auto":"smooth"});buscaPed(q)},400)}}
+{const q=new URLSearchParams(location.search).get("pedido");if(q)location.replace("seguimiento/?pedido="+encodeURIComponent(q))}
 // ---- "Cotizar esto" preselecciona el servicio ----
 document.querySelectorAll("[data-svc]").forEach(a=>a.addEventListener("click",()=>{const sel=$("#s");if(sel)sel.value=a.dataset.svc}));
 $("#f").onsubmit=async e=>{e.preventDefault();const btn=$("#env");btn.disabled=true;btn.textContent="Enviando…";

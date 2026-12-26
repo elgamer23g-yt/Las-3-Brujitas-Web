@@ -213,7 +213,7 @@ function pintaPedidos(){
     <div class="chips est row" style="margin-bottom:0">${["Pendiente","Listo","Entregado"].map(e=>`<button class="${p.estado===e?"on":""}" data-qe="${p.id}|${e}">${e}</button>`).join("")}</div></div>`}).join("")||"<p style='text-align:center;color:#7b6f90'>Sin pedidos todavía.</p>";
   $$("[data-qe]").forEach(b=>b.onclick=()=>{const [id,e]=b.dataset.qe.split("|");store.save("pedidos",{...pedidos.find(x=>x.id===id),estado:e})});
   $$("[data-qd]").forEach(b=>b.onclick=()=>{if(confirm("¿Borrar pedido?")){const p=pedidos.find(x=>x.id===b.dataset.qd);if(p&&p.codigo)store.del("seguimiento",p.codigo);store.del("pedidos",b.dataset.qd)}});
-  $$("[data-qs]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qs);if(!p.codigo)return toast("Espera un segundo y reintenta",true);const u=baseWeb()+"?pedido="+p.codigo,t="Hola "+p.cliente+"! Puedes ver el estado de tu pedido en Las Tres Brujitas aquí: "+u+" (código "+p.codigo+")";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");navigator.clipboard?.writeText(u).catch(()=>{})});
+  $$("[data-qs]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qs);if(!p.codigo)return toast("Espera un segundo y reintenta",true);const u=baseWeb()+"seguimiento/?pedido="+p.codigo,t="Hola "+p.cliente+"! Puedes ver el estado de tu pedido en Las Tres Brujitas aquí: "+u+" (código "+p.codigo+")";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank");navigator.clipboard?.writeText(u).catch(()=>{})});
   sincSeg();
   $$("[data-qr]").forEach(b=>b.onclick=()=>{const p=pedidos.find(x=>x.id===b.dataset.qr);X.reciboDe({nombre:p.cliente,monto:p.abono||p.total,concepto:p.detalle})});
 }
