@@ -2,7 +2,7 @@
 export const CONTACTO = {
   whatsapp: "+56 9 3672 0330",      // con código de país, solo números. Ej: 56912345678
   instagram: "@lastresbrujitas.spa",     // sin @. Ej: las3brujitas
-  correo: "lastrebrujitas.spa",        // Ej: hola@lastresbrujitas.cl
+  correo: "lastrebrujitas.spa@gmail.com",        // Ej: hola@lastresbrujitas.cl
   ubicacion: "Municipalidad de Codegua - Lunes a Viernes",     // Ej: Feria de ... (días y horario)
   horario: "Respondemos todos los días",        // Ej: Respondemos de lunes a sábado
 };
