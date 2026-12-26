@@ -7,29 +7,24 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=11">
+<link rel="stylesheet" href="sitio.css?v=12">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
 <header id="top"><div class="nav">
   <a href="#inicio"><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"></a>
-  <nav><a href="#servicios">Servicios</a><a href="#ideas">Ideas</a><a href="#como">Cómo trabajamos</a><a href="#faq">Preguntas</a><a href="seguimiento/">Seguir mi pedido</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
+  <nav><a href="#servicios">Servicios</a><a href="#quienes">Quiénes somos</a><a href="#cotiza">Contacto</a><a class="btn" href="#cotiza">Cotizar</a></nav>
 </div></header>
 
 <div class="hero" id="inicio">
   <div id="chispas" aria-hidden="true"></div>
   <img class="iso" id="iso" src="assets/isotipo-color-claro.svg" alt="">
   <div class="hero-in">
-    <p class="etq rev">Emprendimiento familiar</p>
     <h1 class="rev">Lo que imaginas, <em>hecho a tu medida</em></h1>
-    <p class="lead rev">Personalizamos <b id="rot" class="rot">chapitas</b> para eventos, equipos, marcas y regalos. Además, papelería y bazar. Cuéntanos tu idea y te la cotizamos.</p>
-    <div class="acc rev"><a class="btn" href="#cotiza">Pedir cotización</a><a class="btn s" href="#servicios">Ver servicios</a></div>
+    <p class="lead rev">Chapitas y estampados personalizados, papelería y bazar.</p>
+    <div class="acc rev"><a class="btn" href="#cotiza">Pedir cotización</a></div>
   </div>
 </div>
-<div class="marq" aria-hidden="true"><div class="marq-in"><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span><span>Chapitas personalizadas</span><span>✦</span><span>Estampados</span><span>✦</span><span>Papelería</span><span>✦</span><span>Bazar</span><span>✦</span><span>Pedidos para eventos</span><span>✦</span></div></div>
-
-<div id="prox" class="prox" hidden></div>
-
 <section id="servicios"><div>
   <h2 class="rev">Qué hacemos</h2><p class="sub rev">Trabajamos por encargo, con tu idea como punto de partida.</p>
   <div class="grid">
@@ -51,6 +46,16 @@
     <a class="bt b6 rev" href="#cotiza"><h3>Cuéntanos tu idea</h3><span>Cotizar →</span></a>
   </div>
   <div class="gal" id="gal" hidden></div>
+</div></section>
+
+<section id="quienes" class="diag"><div class="qs">
+  <img class="qiso rev" src="assets/isotipo-color-claro.svg" alt="">
+  <div class="qt">
+    <h2 class="rev">Quiénes somos</h2>
+    <p class="rev">Somos <b>Las Tres Brujitas</b>, un emprendimiento familiar de papelería, bazar y artículos personalizados. Nos encuentras en feria y también trabajamos por encargo: chapitas y estampados con tu diseño.</p>
+    <p class="rev">Nos gusta que cada pedido salga bien: conversamos tu idea, te cotizamos por escrito y te avisamos cuando está listo.</p>
+    <div class="qchips rev"><span>👪 Familiar</span><span>🎨 A tu medida</span><span>📝 Todo por escrito</span></div>
+  </div>
 </div></section>
 
 <section id="ideas" class="alt"><div>
@@ -94,6 +99,8 @@
   <details class="rev"><summary>¿Dónde puedo verlos o retirar mi pedido?</summary><p id="faqDonde">Escríbenos y coordinamos. También puedes encontrarnos en la feria.</p></details>
 </div></section>
 
+<div id="prox" class="prox" hidden></div>
+
 <section id="cotiza"><div class="cot">
   <div class="izq" id="contacto"><h2 class="rev">Pide tu cotización</h2><p class="sub rev">Completa el formulario y nos llega tu mensaje listo para responderte. No tienes que registrarte. También puedes escribirnos directamente:</p><div id="cDatos" class="datos"></div></div>
   <form id="f" class="rev">
@@ -106,7 +113,7 @@
   </form>
 </div></section>
 
-<footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="seguimiento/">Seguir mi pedido</a><a href="trabajadores/">Acceso trabajadores</a></div></footer>
+<footer><div><img src="assets/logo-horizontal-blanco.svg" alt="Las Tres Brujitas"><span>© <span id="y"></span> Las Tres Brujitas SpA</span><a href="#faq">Preguntas</a><a href="seguimiento/">Seguir mi pedido</a><a href="trabajadores/">Acceso trabajadores</a></div></footer>
 <a id="wa" class="fab" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="sube" class="sube" aria-label="Volver arriba" hidden>↑</button>
 <script type="module">
@@ -164,9 +171,6 @@ const io=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){x.target
 document.querySelectorAll(".rev").forEach((el,i)=>{el.style.transitionDelay=(i%4)*80+"ms";io.observe(el)});
 // chispas del hero
 const ch=$("#chispas");for(let i=0;i<22;i++){const s=document.createElement("i");s.textContent=["✦","✧","·"][i%3];s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-delay:${Math.random()*4}s;animation-duration:${2.5+Math.random()*3}s`;ch.appendChild(s)}
-// palabra que cambia
-const pal=["chapitas","estampados","regalos","recuerdos","detalles únicos"];let pi=0;
-if(!calm)setInterval(()=>{const r=$("#rot");r.classList.add("sale");setTimeout(()=>{pi=(pi+1)%pal.length;r.textContent=pal[pi];r.classList.remove("sale")},320)},2600);
 // barra de progreso, cabecera, botón subir
 const prog=$("#prog"),top=$("#top"),sube=$("#sube");
 const sc=()=>{const h=document.documentElement,y=scrollY,t=h.scrollHeight-innerHeight;prog.style.transform=`scaleX(${t>0?y/t:0})`;top.classList.toggle("peq",y>40);sube.hidden=y<700};
