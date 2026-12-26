@@ -86,3 +86,15 @@ details[open] summary::after{transform:rotate(45deg)}details p{margin:0 0 16px;c
 .btn{position:relative;overflow:hidden}.btn::after{content:"";position:absolute;top:0;left:-70%;width:50%;height:100%;background:linear-gradient(100deg,#0000,#fff6,#0000);transform:skewX(-20deg);transition:left .5s}.btn:hover::after{left:130%}
 .rev{transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
 @media(prefers-reduced-motion:reduce){.hero .iso,#chispas i,.marq-in,.fab{animation:none!important}#chispas i{opacity:.5}}
+
+.chaps{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin-top:30px}
+.chap{width:150px;height:150px;border-radius:50%;background:var(--a);color:var(--b);display:grid;place-items:center;text-align:center;position:relative;font:800 19px/1.1 "Baloo 2",sans-serif;box-shadow:0 10px 24px rgba(74,44,122,.22),inset 0 0 0 5px rgba(255,255,255,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.chap i{position:absolute;inset:11px;border-radius:50%;border:2px dotted var(--b);opacity:.7}
+.chap:hover{transform:rotate(-6deg) scale(1.08)}
+.chap:nth-child(even):hover{transform:rotate(6deg) scale(1.08)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:30px}
+.gal[hidden]{display:none}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:zoom-in;transition:transform .3s}
+.gal img:hover{transform:scale(1.03)}
+#lb{position:fixed;inset:0;background:rgba(31,24,48,.88);display:grid;place-items:center;z-index:99;cursor:zoom-out}#lb img{max-width:92vw;max-height:88vh;border-radius:14px}
+@media(max-width:560px){.chap{width:130px;height:130px;font-size:16px}.chaps{gap:18px}}

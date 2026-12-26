@@ -6,3 +6,7 @@ export const CONTACTO = {
   ubicacion: "Municipalidad de Codegua - Lunes a Viernes",     // Ej: Feria de ... (días y horario)
   horario: "Respondemos todos los días",        // Ej: Respondemos de lunes a sábado
 };
+
+// GALERÍA (opcional): fotos reales de tus trabajos. Sube las imágenes a la carpeta assets/galeria/ y anótalas aquí.
+// Si queda vacía se muestran los ejemplos de diseño. Ej: ["assets/galeria/chapitas1.jpg","assets/galeria/polera.jpg"]
+export const GALERIA = [];

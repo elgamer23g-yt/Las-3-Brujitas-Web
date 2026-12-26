@@ -6,7 +6,7 @@
 <meta name="description" content="Chapitas y estampados personalizados, papelería y bazar. Cuéntanos tu idea y te la cotizamos.">
 <link rel="icon" href="assets/isotipo-redondo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="sitio.css?v=7">
+<link rel="stylesheet" href="sitio.css?v=8">
 </head><body>
 <div id="prog"></div>
 <div class="banda"><i></i><i></i><i></i><i></i><i></i></div>
@@ -35,6 +35,19 @@
     <div class="card tilt rev" style="--c:var(--nar)"><span class="em">📄</span><h3>Pedidos para empresas y eventos</h3><p>Cotización formal en PDF, plazo de entrega claro y todo por escrito.</p></div>
     <div class="card tilt rev" style="--c:var(--lav)"><span class="em">🧺</span><h3>Papelería y bazar en feria</h3><p>Artículos de papelería y bazar para el día a día. Encuéntranos en la feria.</p></div>
   </div>
+</div></section>
+
+<section id="muestras"><div>
+  <h2 class="rev">Así pueden quedar</h2><p class="sub rev">Ejemplos de diseño para inspirarte. Cada chapita se hace a tu medida: tus colores, tu texto, tu logo.</p>
+  <div class="chaps" id="chaps">
+    <div class="chap rev" style="--a:#4A2C7A;--b:#F59A23"><i></i><span>¡Feliz<br>cumple!</span></div>
+    <div class="chap rev" style="--a:#3E9B6E;--b:#FFF3DD"><i></i><span>Generación<br>2026</span></div>
+    <div class="chap rev" style="--a:#F59A23;--b:#4A2C7A"><i></i><span>Tu logo<br>aquí</span></div>
+    <div class="chap rev" style="--a:#E8588F;--b:#FFF3DD"><i></i><span>Team<br>Campeones</span></div>
+    <div class="chap rev" style="--a:#8B6BC7;--b:#FFF3DD"><i></i><span>Gracias<br>por venir</span></div>
+  </div>
+  <div class="gal" id="gal" hidden></div>
+  <p class="sub rev" style="text-align:center;margin-top:26px"><a class="btn" href="#cotiza">Quiero la mía</a></p>
 </div></section>
 
 <section id="ideas" class="alt"><div>
@@ -94,7 +107,11 @@
 <a id="wa" class="fab" href="#" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" hidden>💬</a>
 <button id="sube" class="sube" aria-label="Volver arriba" hidden>↑</button>
 <script type="module">
-import {CONTACTO as C} from "./contacto.js?v=2";
+import {CONTACTO as C,GALERIA as G} from "./contacto.js?v=3";
+try{const g=document.getElementById("gal");if(G&&G.length){g.hidden=false;document.getElementById("chaps").hidden=true;
+g.innerHTML=G.map(u=>`<img src="${u}" alt="Trabajo de Las Tres Brujitas" loading="lazy">`).join("");
+g.onclick=e=>{if(e.target.tagName!=="IMG")return;const l=document.createElement("div");l.id="lb";l.innerHTML=`<img src="${e.target.src}" alt="">`;l.onclick=()=>l.remove();document.body.append(l)}}}catch(e){}
+
 const WA=String(C.whatsapp||"").replace(/\D/g,"");C.instagram=String(C.instagram||"").replace(/^@/,"").trim();if(!/.+@.+\..+/.test(C.correo||""))C.correo="";
 const $=s=>document.querySelector(s);$("#y").textContent=new Date().getFullYear();
 const E=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
