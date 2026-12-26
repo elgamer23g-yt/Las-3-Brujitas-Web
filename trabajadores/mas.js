@@ -116,7 +116,7 @@ $("#catWsp").onclick=()=>{const g=catProds();if(!g.length)return toast("No hay p
 // ================= ETIQUETAS DE PRECIO =================
 function etiquetas(){
   modal(`<h2>Etiquetas de precio</h2><p class="mut" style="margin:0 0 8px">Hoja A4 lista para imprimir y recortar.</p>
-    <label class="mut">Tamaño</label><select id="etT"><option value="2x6">Grande · 12 por hoja</option><option value="3x8" selected>Mediana · 24 por hoja</option><option value="4x10">Pequeña · 40 por hoja</option></select>
+    <label class="mut">Diseño</label><select id="etE"><option value="man">Clásica del manual de marca (con argolla)</option><option value="fra">Con franja de color por categoría</option></select><label class="mut" style="margin-top:8px;display:block">Tamaño</label><select id="etT"><option value="2x6">Grande · 12 por hoja</option><option value="3x8" selected>Mediana · 24 por hoja</option><option value="4x10">Pequeña · 40 por hoja</option></select>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="etS" checked style="width:20px;height:20px"> Solo productos con stock</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="etR" style="width:20px;height:20px"> Una etiqueta por cada unidad en stock</label>
     <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="etL" checked style="width:20px;height:20px"> Mostrar logo</label>
@@ -127,7 +127,7 @@ function etiquetas(){
   const cuenta=()=>{const [c,r]=$("#etT").value.split("x").map(Number),n=lista().length,pp=c*r;$("#etN").textContent=n+" etiqueta"+(n===1?"":"s")+" · "+Math.max(1,Math.ceil(n/pp))+" hoja"+(n>pp?"s":"")};
   ["#etT","#etS","#etR"].forEach(s=>$(s).onchange=cuenta);cuenta();$("#etX").onclick=cerrar;
   $("#etOk").onclick=()=>{const l=lista();if(!l.length)return toast("No hay productos",true);const [c,r]=$("#etT").value.split("x").map(Number),pp=c*r,logo=$("#etL").checked,tam=$("#etT").value;
-    const et=p=>`<div class="eq-e"><i style="background:${CATS[p.cat||"Otros"]||"#B9AEC9"}"></i><span class="eq-n">${esc(p.nombre)}</span><b class="eq-p">${money(p.precio)}</b>${logo?`<img src="../assets/logo-horizontal-color-claro.svg" alt="">`:""}</div>`;
+    const man=$("#etE").value==="man",et=p=>man?`<div class="eq-e eq-m"><div class="eq-t"><img class="eq-i" src="../assets/isotipo-color-claro.svg" alt=""><span class="eq-n">${esc(p.nombre)}</span><b class="eq-p">${money(p.precio)}</b></div></div>`:`<div class="eq-e"><i style="background:${CATS[p.cat||"Otros"]||"#B9AEC9"}"></i><span class="eq-n">${esc(p.nombre)}</span><b class="eq-p">${money(p.precio)}</b>${logo?`<img src="../assets/logo-horizontal-color-claro.svg" alt="">`:""}</div>`;
     const pags=[];for(let k=0;k<l.length;k+=pp)pags.push(l.slice(k,k+pp));
     imprimeHTML(pags.map(g=>`<div class="pg eq eq${tam}" style="--c:${c};--r:${r}">${g.map(et).join("")}</div>`).join(""),"Etiquetas de precio "+dia(ahora()));cerrar()}}
 
